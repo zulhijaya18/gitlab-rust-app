@@ -1,0 +1,40 @@
+/* File hasil generate dari icons-in-motion (Lucide v1.87.0, ISC). Jangan diedit. Ubah daftar icon di scripts/generate-icons.mjs, lalu jalankan `pnpm icons`. */
+
+.icon * { transform-box: view-box; }
+
+/* git-pull-request: Pulses with a little energy */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-git-pull-request>*{transform-origin:12px 12px;animation:lc-git-pull-request-p 1.6s ease-in-out infinite}@keyframes lc-git-pull-request-p{0%,50%,100%{transform:scale(1)}25%{transform:scale(1.18)}}
+
+/* workflow: Pulses with a little energy */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-workflow>*{transform-origin:12px 12px;animation:lc-workflow-p 1.6s ease-in-out infinite}@keyframes lc-workflow-p{0%,50%,100%{transform:scale(1)}25%{transform:scale(1.18)}}
+
+/* circle-exclamation-point: The mark wobbles */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-circle-exclamation-point :is(.e2,.e3){transform-origin:12.01px 12px;animation:lc-circle-exclamation-point-w 1.8s ease-in-out infinite}@keyframes lc-circle-exclamation-point-w{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-10deg)}20%{transform:rotate(10deg)}30%{transform:rotate(-8deg)}40%{transform:rotate(6deg)}50%{transform:rotate(-3deg)}}
+
+/* log-out: Sketches itself, stroke by stroke */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out>*{stroke-dasharray:1 2;animation:lc-log-out-d 2.6s ease-in-out infinite both}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e2{animation-delay:0.10s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e3{animation-delay:0.20s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e4{animation-delay:0.30s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e5{animation-delay:0.40s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e6{animation-delay:0.50s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e7{animation-delay:0.60s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e8{animation-delay:0.70s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e9{animation-delay:0.80s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e10{animation-delay:0.90s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e11{animation-delay:1.00s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e12{animation-delay:1.10s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e13{animation-delay:1.20s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e14{animation-delay:1.30s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e15{animation-delay:1.40s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e16{animation-delay:1.50s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e17{animation-delay:1.60s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e18{animation-delay:1.70s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e19{animation-delay:1.80s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e20{animation-delay:1.90s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e21{animation-delay:2.00s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e22{animation-delay:2.10s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e23{animation-delay:2.20s}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-log-out .e24{animation-delay:2.30s}@keyframes lc-log-out-d{0%{stroke-dashoffset:1.02}55%,100%{stroke-dashoffset:0}}
+
+/* sun: Its rays turn and breathe */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-sun>:not(.e1){transform-origin:12px 12px;animation:lc-sun-r 3s linear infinite}:is(.anim-hover:hover, .anim-hover:focus-visible) .a-sun .e1{transform-origin:12px 12px;animation:lc-sun-c 3s ease-in-out infinite}@keyframes lc-sun-r{0%{transform:rotate(0) scale(1)}50%{transform:rotate(45deg) scale(.75)}100%{transform:rotate(90deg) scale(1)}}@keyframes lc-sun-c{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* moon: Rocks itself to sleep */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-moon>*{transform-origin:12px 12px;animation:lc-moon-r 3s ease-in-out infinite}@keyframes lc-moon-r{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(10deg)}}
+
+/* chevrons-up-down: Nudges up */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-chevrons-up-down>*{animation:lc-chevrons-up-down-n 1.6s ease-in-out infinite}@keyframes lc-chevrons-up-down-n{0%,70%,100%{transform:translate(0,0)}30%{transform:translate(0px,-3px)}45%{transform:translate(0px,0.8px)}58%{transform:translate(0px,-0.4px)}}
+
+/* check: Ticks itself off */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-check .e1{stroke-dasharray:1 2;animation:lc-check-d 1.6s ease-out infinite both}@keyframes lc-check-d{0%{stroke-dashoffset:1.02}40%,100%{stroke-dashoffset:0}}
+
+/* refresh-cw: Goes all the way around */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-refresh-cw>*{transform-origin:12px 12px;animation:lc-refresh-cw-r 1.6s cubic-bezier(.6,0,.3,1) infinite}@keyframes lc-refresh-cw-r{0%{transform:rotate(0)}70%,100%{transform:rotate(360deg)}}
+
+/* star: Winds up and spins into place */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-star>*{transform-origin:12px 12.5px;animation:lc-star-s 2s ease-in-out infinite}@keyframes lc-star-s{0%{transform:rotate(0) scale(1)}18%{transform:rotate(-15deg) scale(.85)}55%{transform:rotate(360deg) scale(1.15)}70%,100%{transform:rotate(360deg) scale(1)}}
+
+/* chevron-left: Nudges left */
+:is(.anim-hover:hover, .anim-hover:focus-visible) .a-chevron-left>*{animation:lc-chevron-left-n 1.6s ease-in-out infinite}@keyframes lc-chevron-left-n{0%,70%,100%{transform:translate(0,0)}30%{transform:translate(-3px,0px)}45%{transform:translate(0.8px,0px)}58%{transform:translate(-0.4px,0px)}}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon * { animation: none !important; }
+}

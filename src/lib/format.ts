@@ -1,6 +1,9 @@
-// Format teks kecil untuk tampilan.
+// Format teks kecil untuk tampilan. Mengikuti bahasa aktif (i18n).
 
-const relative = new Intl.RelativeTimeFormat("id", { numeric: "auto" });
+import { getLocale, translate, type Locale } from "../i18n";
+
+/** Locale Intl per bahasa aplikasi. */
+const INTL: Record<Locale, string> = { en: "en", id: "id" };
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 24 * 3600],
@@ -10,16 +13,17 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
 ];
 
-/** "3 jam yang lalu", "kemarin", dst. */
+/** "12 min. ago" / "12 mnt. lalu", "yesterday" / "kemarin", dst. */
 export function relativeTime(iso: string | null | undefined): string {
   if (!iso) return "";
+  const relative = new Intl.RelativeTimeFormat(INTL[getLocale()], { numeric: "auto", style: "short" });
   const seconds = (new Date(iso).getTime() - Date.now()) / 1000;
   for (const [unit, size] of UNITS) {
     if (Math.abs(seconds) >= size) {
       return relative.format(Math.round(seconds / size), unit);
     }
   }
-  return "baru saja";
+  return translate("time.justNow");
 }
 
 /** 75 -> "1m 15s". */
@@ -35,4 +39,25 @@ export function formatDuration(seconds: number | null | undefined): string {
 export function formatBytes(bytes: number): string {
   const mb = bytes / (1024 * 1024);
   return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+}
+
+/** "2026-12-24" -> "Dec 24" / "24 Des". Tanggal dibaca sebagai waktu lokal. */
+export function formatShortDate(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Intl.DateTimeFormat(INTL[getLocale()], { month: "short", day: "numeric" }).format(
+    new Date(y, m - 1, d),
+  );
+}
+
+/** Timestamp ms -> "20:21" (24 jam). */
+export function formatClock(ms: number): string {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(ms);
+}
+
+/** Selisih hari dari hari ini ke "YYYY-MM-DD". Negatif = sudah lewat. */
+export function daysUntil(ymd: string): number {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(y, m - 1, d).getTime() - today.getTime()) / 86_400_000);
 }

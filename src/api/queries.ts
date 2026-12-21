@@ -1,12 +1,15 @@
 // Hook TanStack Query. Layar memakai hook ini, bukan `api` langsung.
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSelectedProject } from "../app/project";
+import { clearScreenState } from "../lib/screenState";
 import { api } from "./invoke";
-import type { MrScope } from "./types";
+import type { IssueScope, MrScope } from "./types";
 
 export const queryKeys = {
   session: ["session"] as const,
-  mergeRequests: (scope: MrScope) => ["merge-requests", scope] as const,
+  mergeRequests: (scope: MrScope, projectId: number | null) =>
+    ["merge-requests", scope, projectId] as const,
   mergeRequest: (projectId: number, iid: number) => ["merge-request", projectId, iid] as const,
   mrDiffs: (projectId: number, iid: number) => ["merge-request", projectId, iid, "diffs"] as const,
   mrDiscussions: (projectId: number, iid: number) =>
@@ -15,7 +18,9 @@ export const queryKeys = {
   pipelineJobs: (projectId: number, pipelineId: number) =>
     ["pipelines", projectId, pipelineId, "jobs"] as const,
   jobLog: (projectId: number, jobId: number) => ["job-log", projectId, jobId] as const,
-  issues: ["issues"] as const,
+  issues: (scope: IssueScope, projectId: number | null) => ["issues", scope, projectId] as const,
+  projects: ["projects"] as const,
+  issueRelatedMrs: (projectId: number, iid: number) => ["issue", projectId, iid, "mrs"] as const,
   memory: ["memory"] as const,
 };
 
@@ -43,19 +48,28 @@ export function useLogout() {
   return useMutation({
     mutationFn: api.logout,
     onSuccess: () => {
-      client.clear();
+      // Set session ke null dulu supaya App langsung pindah ke LoginScreen.
+      // Jangan clear() seluruh cache: query `session` ikut terhapus dan
+      // useSession tetap memegang query lama, jadi layar tidak berubah.
       client.setQueryData(queryKeys.session, null);
+      clearScreenState();
+      client.removeQueries({ predicate: (q) => q.queryKey[0] !== queryKeys.session[0] });
     },
   });
 }
 
 // ---- merge requests -------------------------------------------------------
 
+/** Interval polling daftar MR, juga ditampilkan di header layar. */
+export const MR_REFRESH_MS = 60_000;
+
+/** MR untuk tab `scope`, hanya di project aktif jika ada. */
 export function useMergeRequests(scope: MrScope) {
+  const { project } = useSelectedProject();
   return useQuery({
-    queryKey: queryKeys.mergeRequests(scope),
-    queryFn: () => api.listMergeRequests(scope),
-    refetchInterval: 60_000,
+    queryKey: queryKeys.mergeRequests(scope, project?.id ?? null),
+    queryFn: () => api.listMergeRequests(scope, project?.pathWithNamespace ?? null),
+    refetchInterval: MR_REFRESH_MS,
   });
 }
 
@@ -84,7 +98,61 @@ export function useApproveMergeRequest(projectId: number, iid: number) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => api.approveMergeRequest(projectId, iid),
-    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.mergeRequest(projectId, iid) }),
+    onSuccess: () => {
+      // Prefix ini juga mencakup approvals, diff, dan diskusi MR.
+      client.invalidateQueries({ queryKey: queryKeys.mergeRequest(projectId, iid) });
+      client.invalidateQueries({ queryKey: ["merge-requests"] });
+    },
+  });
+}
+
+export function useMergeRequestApprovals(projectId: number, iid: number) {
+  return useQuery({
+    queryKey: [...queryKeys.mergeRequest(projectId, iid), "approvals"],
+    queryFn: () => api.getMergeRequestApprovals(projectId, iid),
+  });
+}
+
+export function useMergeRequestCommits(projectId: number, iid: number) {
+  return useQuery({
+    queryKey: [...queryKeys.mergeRequest(projectId, iid), "commits"],
+    queryFn: () => api.listMergeRequestCommits(projectId, iid),
+  });
+}
+
+export function useMergeRequestPipelines(projectId: number, iid: number) {
+  return useQuery({
+    queryKey: [...queryKeys.mergeRequest(projectId, iid), "pipelines"],
+    queryFn: () => api.listMergeRequestPipelines(projectId, iid),
+  });
+}
+
+export function useMergeMergeRequest(projectId: number, iid: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.mergeMergeRequest(projectId, iid),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: queryKeys.mergeRequest(projectId, iid) });
+      client.invalidateQueries({ queryKey: ["merge-requests"] });
+    },
+  });
+}
+
+export function useReplyToDiscussion(projectId: number, iid: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ discussionId, body }: { discussionId: string; body: string }) =>
+      api.replyToDiscussion(projectId, iid, discussionId, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.mrDiscussions(projectId, iid) }),
+  });
+}
+
+export function useResolveDiscussion(projectId: number, iid: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ discussionId, resolved }: { discussionId: string; resolved: boolean }) =>
+      api.resolveDiscussion(projectId, iid, discussionId, resolved),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.mrDiscussions(projectId, iid) }),
   });
 }
 
@@ -124,11 +192,51 @@ export function useRetryJob(projectId: number) {
 
 // ---- issues ---------------------------------------------------------------
 
-export function useIssues() {
+/** Interval polling daftar issue, juga ditampilkan di header layar. */
+export const ISSUES_REFRESH_MS = 60_000;
+
+/** Issue untuk tab `scope`, hanya di project aktif jika ada. */
+export function useIssues(scope: IssueScope) {
+  const { project } = useSelectedProject();
   return useQuery({
-    queryKey: queryKeys.issues,
-    queryFn: api.listIssues,
-    refetchInterval: 120_000,
+    queryKey: queryKeys.issues(scope, project?.id ?? null),
+    queryFn: () => api.listIssues(scope, project?.id ?? null),
+    refetchInterval: ISSUES_REFRESH_MS,
+  });
+}
+
+export function useIssueRelatedMergeRequests(projectId: number, iid: number) {
+  return useQuery({
+    queryKey: queryKeys.issueRelatedMrs(projectId, iid),
+    queryFn: () => api.listIssueRelatedMergeRequests(projectId, iid),
+  });
+}
+
+export function useAddIssueComment(projectId: number, iid: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: string) => api.addIssueComment(projectId, iid, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["issues"] }),
+  });
+}
+
+export function useCloseIssue(projectId: number, iid: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.closeIssue(projectId, iid),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["issues"] }),
+  });
+}
+
+// ---- projects -------------------------------------------------------------
+
+/** Project berbintang. Bintang diatur di GitLab, jadi cukup dimuat ulang tiap 5 menit. */
+export function useProjects() {
+  return useQuery({
+    queryKey: queryKeys.projects,
+    queryFn: api.listProjects,
+    staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
   });
 }
 

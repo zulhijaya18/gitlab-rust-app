@@ -2,7 +2,7 @@
 
 Klien GitLab desktop yang ringan. Dibuat dengan Tauri (Rust) dan React + Vite.
 
-Status: **tahap desain**. Belum ada kode. README ini adalah rencana awal.
+Status: **kerangka awal**. Struktur dan command dasar sudah ada, belum diuji ke GitLab asli.
 
 Desain UI: https://claude.ai/artifact/79dkMiqPPbZ9h72aiaQdKo
 
@@ -109,17 +109,20 @@ Plugin Tauri: `tauri-plugin-opener` untuk membuka link di browser. Cek nama plug
 │     ├─ main.rs
 │     ├─ lib.rs                  # setup Tauri, daftar command
 │     ├─ state.rs                # state aplikasi (client, session)
+│     ├─ error.rs                # AppError, dikirim ke React sebagai pesan
 │     ├─ commands/               # fungsi yang dipanggil dari React
+│     │  ├─ mod.rs
 │     │  ├─ auth.rs
 │     │  ├─ merge_requests.rs
 │     │  ├─ pipelines.rs
 │     │  ├─ issues.rs
 │     │  └─ system.rs            # info RAM
 │     ├─ gitlab/
+│     │  ├─ mod.rs
 │     │  ├─ client.rs            # reqwest + header PRIVATE-TOKEN
-│     │  ├─ models.rs            # struct hasil parse JSON
-│     │  └─ error.rs
+│     │  └─ models.rs            # struct hasil parse JSON
 │     └─ storage/
+│        ├─ mod.rs
 │        ├─ keychain.rs          # simpan dan baca token
 │        └─ cache.rs             # cache lokal (opsional)
 │

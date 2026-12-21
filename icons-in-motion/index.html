@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icons in motion (Copy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@400;500;600&family=Outfit:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, engineered, a little crafted by hand.
+   IDEA: a technical drawing sheet; every icon is a part drawn on a blueprint grid.
+   PICTURE: the grid of cells with construction circles and registration marks; the drawer is a drafting table.
+   COLOUR and TYPE: paper white, electric blue ink, registration pink; Lexend Exa for marks and tracked labels, Outfit for text.
+   LAYOUT: title block like a drawing's corner, hairline-ruled grid, side drawer, blue set bar. */
+:root{color-scheme:light dark;--bg:light-dark(#f1f2f4,#0b1847);--ink:light-dark(#1238ff,#dfe6ff);--txt:light-dark(#0d1a66,#eef1ff);--mut:light-dark(#4d63d9,#9fb0f0);--line:light-dark(#b9c4f5,#2a3d82);--hair:light-dark(#1238ff,#7d93f0);--soft:light-dark(#e7eaf2,#10215a);--acc:light-dark(#ff3d8b,#ff5c9d);--on:light-dark(#fff,#0b1847);--grid:light-dark(#c4c8d2,#34407a);--ic:var(--ink);--sw:1.25;--wide:'Lexend Exa',Outfit,sans-serif;--serif:'IBM Plex Serif',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(color-mix(in srgb,var(--grid) 70%,transparent) .8px,transparent 1px);background-size:24px 24px}
+.cap{font:500 11.5px/1.7 var(--wide);letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+.dash{display:block;width:22px;height:1.5px;background:var(--acc);margin-top:10px}
+.x{position:absolute;width:14px;height:14px;pointer-events:none}.x::before,.x::after{content:'';position:absolute;background:var(--acc)}.x::before{left:6px;top:0;width:1.5px;height:14px}.x::after{top:6px;left:0;height:1.5px;width:14px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}svg.ui{display:block}svg.ic{display:block;color:var(--ic);stroke-width:var(--sw)}svg.ic *{transform-box:view-box}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;padding-block:18px;border-bottom:1px solid var(--hair);position:relative}
+.mark{display:flex;align-items:center;gap:12px;font:500 21px var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.mark .logo{width:40px;height:23px;overflow:visible;color:var(--ink)}
+.mark .logo circle{transition:translate .45s cubic-bezier(.3,.7,.2,1)}
+.mark .o1{opacity:.25}.mark .o2{opacity:.5}
+.mark:hover .o1{translate:-3px 0}.mark:hover .o2{translate:-1.5px 0}.mark:hover .o3{translate:1.5px 0}
+.top .meta{margin-left:auto}
+.lic-link{border:0;background:none;padding:0 0 0 18px;margin-left:18px;border-left:1px solid var(--line);height:20px;cursor:pointer;font-size:11px;text-decoration:underline;text-decoration-color:var(--grid);text-underline-offset:4px}.lic-link:hover{text-decoration-color:var(--ink)}
+.lic{position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(680px,calc(100% - 32px));max-height:calc(100vh - 64px);background:var(--bg);border:1px solid var(--hair);z-index:25;display:flex;flex-direction:column;box-shadow:0 30px 80px -30px rgb(10 30 120/.55)}
+.lic[hidden]{display:none!important}
+.lic .dh h2{font:500 20px var(--serif);letter-spacing:-.01em;text-transform:none}
+.lic pre{margin:0;padding:20px 24px;overflow:auto;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font:12.5px/1.6 'IBM Plex Mono',monospace;color:var(--txt);background:none;max-height:none}
+.lic .lf{padding:14px 24px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}.lic .lf a{color:var(--ink)}
+@media(max-width:600px){.lic-link{margin-left:auto;border-left:0}}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-bottom:1px solid var(--hair)}
+.copy{position:relative;padding:clamp(32px,3.6vw,56px) clamp(40px,5vw,80px) clamp(32px,3.6vw,56px) max(4vw,16px);align-self:stretch;display:flex;align-items:center}
+h1{font:500 1em/1.06 var(--serif);letter-spacing:-.025em;margin:0;color:var(--ink);text-wrap:balance;position:relative;z-index:1}
+.side{border-left:1px solid var(--hair);display:flex;align-items:flex-end;min-width:0}
+.side p{margin:0;padding:clamp(28px,3.4vw,48px) max(4vw,16px) clamp(28px,3.4vw,48px) clamp(20px,2.4vw,32px);max-width:44ch;font-size:16px;line-height:1.6;color:var(--mut)}
+.hwrap{position:relative;font-size:clamp(36px,4.2vw,60px);max-width:9em}
+.fl{position:absolute;left:var(--x);top:var(--y);animation:bob var(--t,4s) ease-in-out var(--d,0s) infinite;pointer-events:none}
+.fl svg.ic{width:38px;height:38px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:600px){.fl svg.ic{width:30px;height:30px}}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.copy{padding:32px max(4vw,16px) 28px}.fl{left:var(--mx);top:var(--my)}.fl.r{display:none}.side{border-left:0;border-top:1px solid var(--hair)}.side p{padding:24px max(4vw,16px) 32px}}
+@media(max-width:600px){.top .meta{display:none}}
+</style>
+<header class="band top">
+  <div class="mark"><svg class="logo" viewBox="2 8.5 30 17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle class="o1" cx="11" cy="17" r="7"/><circle class="o2" cx="16" cy="17" r="7"/><circle class="o3" cx="22" cy="17" r="7"/></svg>Icons in motion</div>
+  <div class="meta cap" id="meta"></div><button class="lic-link cap" id="licbtn" aria-haspopup="dialog">License</button>
+</header>
+<section class="hero">
+  <div class="copy"><div class="hwrap" id="copy"><h1>Every icon gets one animation that tells its own story.</h1></div></div>
+  <div class="side"><p>The magnifying glass sweeps in a circle. The paper plane creases its fold and takes off. The bell swings and its clapper strikes. Open an icon to copy or download it, or select several to take as a set.</p></div>
+</section>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:10px;border-bottom:1px solid var(--hair)}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:2px;background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .15s,background .15s}
+.search:focus-within{background:color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:inset 0 0 0 1px var(--ink)}
+.search svg{width:18px;height:18px;color:var(--ink);flex:none}
+.search input{border:0;background:none;outline:0;width:100%;font-size:16px;height:100%;color:var(--txt)}
+.search input::placeholder{color:var(--mut)}
+.grp{display:flex;align-items:center;gap:8px}
+.grp.cap{font-size:11px}
+.cpick{position:relative}
+.cbtn .dot{width:16px;height:16px;border-radius:50%;background:var(--ic);box-shadow:0 0 0 1px var(--line)}
+.cbtn .chev{width:12px;height:12px;transition:rotate .2s}.cbtn[aria-expanded=true] .chev{rotate:180deg}
+.pop{position:absolute;top:calc(100% + 8px);left:0;z-index:8;width:232px;background:var(--bg);border:1px solid var(--hair);box-shadow:0 18px 40px -20px rgb(10 30 120/.45);padding:8px}
+.pop .cap{display:block;padding:8px 10px 6px;font-size:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;height:40px;padding:0 10px;border:0;background:none;cursor:pointer;font:400 14.5px Outfit,system-ui,sans-serif;color:var(--txt);text-align:left;position:relative}
+.opt:hover{background:var(--soft)}
+.opt i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--line)}
+.opt[aria-pressed=true]::after{content:"";position:absolute;right:14px;width:9px;height:5px;border:1.5px solid var(--ink);border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+.opt.custom{border-top:1px dashed var(--line);margin-top:6px;height:46px}
+.opt.custom i{background:conic-gradient(#1238ff,#ff3d8b,#f5a524,#30a46c,#1238ff)}
+.opt.custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.opt.custom em{margin-left:auto;margin-right:22px;font:400 12px "IBM Plex Mono",monospace;font-style:normal;color:var(--mut)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:120px;height:22px;margin:11px 0;padding:0 2px;border:1px solid var(--hair);border-radius:11px;cursor:pointer;background:radial-gradient(circle 10px at calc(var(--f,.5)*(100% - 20px) + 10px) 50%,var(--ink) 9.5px,transparent 10px),linear-gradient(var(--ink),var(--ink)) 0 0/calc(var(--f,.5)*(100% - 20px) + 10px) 100% no-repeat}
+input[type=range]::-webkit-slider-runnable-track{height:20px;background:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--on);border:0;box-shadow:0 1px 2px rgb(10 30 120/.3)}
+input[type=range]::-moz-range-track{height:20px;background:none}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--on);border:0;box-shadow:0 1px 2px rgb(10 30 120/.3)}
+.wv{font:500 13px "IBM Plex Mono",monospace;color:var(--ink);width:3.2em;letter-spacing:0}
+.tog{display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:2px;border:1px solid var(--hair);background:none;cursor:pointer;font:500 11px var(--wide);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--on)}
+.tog svg{width:14px;height:14px}
+.switch{display:flex;align-items:center;gap:10px;height:44px;padding:0;border:0;background:none;cursor:pointer;font:500 11px var(--wide);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.track{width:38px;height:22px;border:1px solid var(--hair);border-radius:11px;padding:2px;display:flex;transition:background .2s}
+.knob{width:16px;height:16px;border-radius:50%;background:var(--ink);transition:translate .2s cubic-bezier(.3,.7,.2,1)}
+.switch[aria-checked=true] .track{background:var(--ink)}.switch[aria-checked=true] .knob{background:var(--on);translate:16px 0}
+</style>
+<div class="band tools">
+  <label class="search"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="q" type="search" placeholder="Search icons or stories" aria-label="Search icons"></label>
+  <div class="cpick"><button class="tog cbtn" id="cbtn" aria-haspopup="true" aria-expanded="false" aria-controls="pop"><span class="dot"></span>Color<svg class="ui chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="pop" id="pop" hidden><span class="cap">Icon color</span><div role="group" aria-label="Icon color" id="colors"></div></div></div>
+  <label class="grp cap">Weight <input id="w" type="range" min="1" max="3" step=".25" value="1.25"><span class="wv" id="wv">1.25</span></label>
+  <button class="switch" id="all" role="switch" aria-checked="true"><span class="track"><span class="knob"></span></span>Play all</button>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));border-top:0;margin:0;padding:0}
+.cell{position:relative;aspect-ratio:1/.95;content-visibility:auto;contain-intrinsic-size:auto 130px;border-right:1px dashed var(--grid);border-bottom:1px dashed var(--grid);background:transparent}
+
+.cell .open{all:unset;cursor:pointer;position:absolute;inset:0;display:grid;place-items:center;grid-template-rows:1fr auto;padding:18px 8px 12px;text-align:center;z-index:1}
+.cell .open:focus-visible{outline:1.5px solid var(--ink);outline-offset:-4px}
+.cell svg.ic{width:38px;height:38px;align-self:center;position:relative}
+.cell .nm{font:400 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cell:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.cell:hover .nm,.cell.cur .nm{color:var(--ink)}
+.cell.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pick{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;display:grid;place-items:center;cursor:pointer;opacity:0;z-index:2}
+.pick i{width:16px;height:16px;border:1px solid var(--ink);display:grid;place-items:center;background:var(--bg)}
+.cell:hover .pick,.pick:focus-visible,.cell.sel .pick,.grid.picking .pick{opacity:1}
+.cell.sel .pick i{background:var(--ink)}
+.cell.sel .pick i::after{content:"";width:8px;height:4px;border:1.5px solid var(--on);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.cell.sel{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+@media(hover:none){.pick{opacity:1}}
+.more{height:1px}
+.empty{padding:64px 16px;text-align:center;color:var(--mut)}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cell svg.ic{width:30px;height:30px}}
+</style>
+<main><div class="grid play" id="grid" aria-label="Icons"></div><div class="more" id="more" aria-hidden="true"></div><p class="empty" id="empty" hidden>No icons match that. Try “arrow”, “weather” or “sound”.</p></main>
+
+<style>
+.drawer{position:fixed;left:50%;top:50%;width:min(820px,calc(100% - 48px));max-height:calc(100vh - 48px);background:var(--bg);border:1px solid var(--hair);z-index:20;display:flex;flex-direction:column;translate:-50% -50%;transform:scale(.96);opacity:0;transition:transform .25s cubic-bezier(.3,.7,.2,1),opacity .2s;box-shadow:0 30px 80px -30px rgb(10 30 120/.55)}
+.drawer:not(.on){visibility:hidden;transition:transform .2s,opacity .15s,visibility 0s .2s}.drawer.on{transform:none;opacity:1}
+.dh{display:flex;align-items:center;gap:4px;padding:12px 12px 12px 24px;border-bottom:1px solid var(--hair)}
+.dh h2{font:500 17px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;margin:0;flex:1;overflow-wrap:anywhere;color:var(--ink)}
+.ib{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.ib:hover{background:var(--soft)}.ib svg{width:20px;height:20px}
+.db{overflow:auto;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:start}
+.stage{grid-row:span 4;border-right:1px solid var(--line)}
+pre{grid-column:1/-1}
+.db>*{padding:18px 24px;border-bottom:1px solid var(--line);margin:0}
+.stage{position:relative;min-height:340px;display:grid;place-items:center;padding:0!important;background:radial-gradient(var(--grid) .9px,transparent 1.2px) 0 0/16px 16px;overflow:hidden}
+.stage .guide{position:absolute;inset:0;width:100%;height:100%;color:var(--grid)}
+.stage svg.ic{width:168px;height:168px;position:relative}
+.stage .x{left:calc(50% - 7px);top:calc(50% - 7px)}
+.stage .dim{position:absolute;left:16px;bottom:12px;font:500 10px var(--wide);letter-spacing:.2em;color:var(--mut)}
+.story{font-size:19px;line-height:1.35;color:var(--txt)}
+.kind{display:block;margin-top:8px;font-size:10px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--hair)}
+.seg button{border:0;background:none;height:38px;padding:0 14px;cursor:pointer;font:500 13px Outfit,system-ui,sans-serif;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--hair)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+.lab{width:100%;margin-bottom:2px}
+.btn{height:44px;padding:0 16px;border-radius:2px;border:1px solid var(--hair);background:none;cursor:pointer;font:500 11px var(--wide);letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--on)}
+.btn:hover{background:var(--soft)}.btn.pri:hover{background:color-mix(in srgb,var(--ink) 85%,#000)}.btn svg{width:16px;height:16px}
+pre{background:var(--soft);font:12px/1.55 "IBM Plex Mono",monospace;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--mut);border-bottom:0!important}
+.scrim{position:fixed;inset:0;background:rgb(10 24 71/.35);backdrop-filter:blur(2px);z-index:19;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
+@media(max-width:600px){.drawer{top:auto;bottom:0;left:0;width:100%;translate:none;max-height:88vh;border:0;border-top:1px solid var(--hair);transform:translateY(100%);opacity:1}.db{grid-template-columns:1fr}.stage{grid-row:auto;border-right:0;min-height:0}.scrim.on{opacity:1;pointer-events:auto}.stage{height:240px}.stage svg.ic{width:130px;height:130px}}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dn" aria-hidden="true">
+  <div class="dh"><h2 id="dn"></h2>
+    <button class="ib" id="prev" aria-label="Previous icon"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="ib" id="next" aria-label="Next icon"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+    <button class="ib" id="close" aria-label="Close"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+  <div class="db">
+    <div class="stage play" id="stage"></div>
+    <p class="story"><span id="ds"></span><span class="kind cap" id="dk"></span></p>
+    <div class="row"><span class="lab cap">In the file, play it</span><div class="seg" id="mode"><button data-m="loop" aria-pressed="true">On a loop</button><button data-m="hover" aria-pressed="false">On hover</button></div></div>
+    <div class="row"><span class="lab cap">Size</span><div class="seg" id="size"><button data-s="16">16</button><button data-s="24" aria-pressed="true">24</button><button data-s="32">32</button><button data-s="48">48</button></div></div>
+    <div class="row"><button class="btn pri" id="cp"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy SVG</button><button class="btn dl" id="dl1" hidden><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download .svg</button><button class="btn" id="sel1">Add to set</button></div>
+    <pre id="code"></pre>
+  </div>
+</aside>
+
+<style>
+.bar{position:fixed;left:50%;bottom:20px;transform:translate(-50%,180%);z-index:15;background:var(--bg);color:var(--ink);border:1px solid var(--hair);padding:7px;display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:calc(100% - 24px);transition:transform .28s cubic-bezier(.3,.7,.2,1);box-shadow:0 20px 44px -22px rgb(10 30 120/.5)}
+.bar.on{transform:translate(-50%,0)}
+.bar .cnt{display:flex;align-items:center;gap:12px;padding:0 16px 0 9px;margin-right:4px;border-right:1px dashed var(--grid);height:40px}
+.bar .thumbs{display:flex}
+.bar .thumbs svg.ic{width:22px;height:22px;margin-left:-5px;padding:3px;background:var(--bg);border:1px solid var(--line);box-sizing:content-box;stroke-width:1.5}
+.bar .thumbs svg.ic:first-child{margin-left:0}
+.bar b{font:500 11px var(--wide);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.bb{height:40px;padding:0 15px;border:1px solid var(--hair);background:none;color:var(--ink);cursor:pointer;font:500 10.5px var(--wide);letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
+.bb svg{width:15px;height:15px}
+.bb:hover{background:var(--soft)}
+.bb.pri{background:var(--ink);color:var(--on);border-color:var(--ink)}.bb.pri:hover{background:color-mix(in srgb,var(--ink) 85%,#000)}
+.bb.ghost{border-color:transparent;color:var(--mut)}.bb.ghost:hover{color:var(--ink);background:var(--soft)}
+.bb.clr{width:40px;padding:0;justify-content:center}
+@media(max-width:640px){.bar{left:12px;right:12px;max-width:none;transform:translateY(180%);overflow-x:auto}.bar.on{transform:none}.bar .thumbs,#ball{display:none}.bar .cnt{padding:0 10px 0 6px}.bb{padding:0 11px}}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-200%);visibility:hidden;background:var(--ink);color:var(--on);padding:10px 16px;font-size:14px;z-index:30;transition:transform .2s}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+footer{color:var(--mut);font-size:14px;padding-bottom:96px;border-top:1px solid var(--hair);display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:end}footer a{color:var(--ink)}
+footer .cap{font-size:10.5px}
+</style>
+<div class="bar" id="bar" role="region" aria-label="Selected icons"><div class="cnt"><span class="thumbs" id="bt"></span><b id="bc"></b></div><button class="bb pri" id="bcp"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy SVGs</button><button class="bb" id="bdl" hidden><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download .zip</button><button class="bb ghost" id="ball">Select all</button><button class="bb ghost clr" id="bclr" aria-label="Clear selection" title="Clear selection"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<div class="lic" id="lic" role="dialog" aria-modal="true" aria-labelledby="lich" hidden><div class="dh"><h2 id="lich">License</h2><button class="ib" id="licx" aria-label="Close"><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><pre>ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre><div class="lf">From <a href="https://lucide.dev/license">lucide.dev/license</a>. The animations on this page are plain CSS added on top of the unchanged Lucide shapes.</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer class="band"><span>Icon shapes from <a href="https://lucide.dev">Lucide</a> v1.87.0 (ISC license), unchanged. Animations are plain CSS inside each SVG, so the files work anywhere an SVG does and stop moving for people who ask for reduced motion.</span></footer>
+
+<script>
+{
+const start=D=>{
+const ICONS=D.icons,VER=D.ver,TAGS=D.tags;
+const A=D.hand.concat(D.spec.map(genAnim));
+const $=id=>document.getElementById(id);
+const COLORS=[['Blueprint',null],['Registration pink','#ff3d8b'],['Graphite','#1c1f2b'],['Amber','#f5a524'],['Green','#30a46c'],['Violet','#8e4ec6']];
+const st={color:null,sw:1.25,mode:'loop',size:24,cur:null,sel:new Set(),q:''};
+try{const s=JSON.parse(localStorage.getItem('lucide-anim-2')||'{}');if(s.sw)st.sw=+s.sw;if('color' in s)st.color=s.color;if(s.mode)st.mode=s.mode;if(s.size)st.size=+s.size}catch(e){}
+const save=()=>{try{localStorage.setItem('lucide-anim-2',JSON.stringify({sw:st.sw,color:st.color,mode:st.mode,size:st.size}))}catch(e){}};
+const list=A.filter(a=>ICONS[a[0]]);
+const byName=Object.fromEntries(list.map(a=>[a[0],a]));
+const css=(name,scope)=>byName[name][2].replace(/@(?=[ >])/g,scope).replace(/%(?=[a-z])/g,'lc-'+name+'-');
+// page styles: plays on hover, focus, "Play all", and in the drawer stage
+// animation styles are added only for icons that have been drawn, a batch at a time
+const styled=new Set();
+const ensureCss=names=>{const todo=names.filter(n=>!styled.has(n)&&byName[n]);if(!todo.length)return;todo.forEach(n=>styled.add(n));
+  const el=document.createElement('style');el.textContent=todo.map(n=>css(n,`:is(.play,.cell:hover,.cell:focus-within) .a-${n}`)).join('\n');document.head.appendChild(el)};
+const els=n=>ICONS[n].map((e,i)=>e.replace(/^<(\w+)/,`<$1 class="e${i+1}" pathLength="1"`)).join('');
+const svg=n=>`<svg class="ic a-${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${els(n)}</svg>`;
+const fileSvg=n=>{const c=st.color||'currentColor',sc=st.mode==='hover'?`.a-${n}:hover`:`.a-${n}`;
+return `<svg xmlns="http://www.w3.org/2000/svg" width="${st.size}" height="${st.size}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${st.sw}" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${n} a-${n}">\n<style>.a-${n} *{transform-box:view-box}${css(n,sc)}@media (prefers-reduced-motion:reduce){.a-${n} *{animation:none!important}}</style>\n${els(n).replace(/></g,'>\n<')}\n</svg>`};
+$('meta').textContent=`${list.length.toLocaleString()} icons · ${D.hand.length} hand-tuned`;
+// grid
+const grid=$('grid');
+const BATCH=120;let F=list.map(a=>a[0]),R=0;
+const cellHtml=n=>{const a=byName[n],on=st.sel.has(n);return `<div class="cell${on?' sel':''}${st.cur===n?' cur':''}" data-n="${n}"><button class="pick" aria-label="Select ${n}" aria-pressed="${on}"><i></i></button><button class="open" title="${a[1]}">${svg(n)}<span class="nm">${n}</span></button></div>`};
+const more=()=>{if(R>=F.length)return;const next=F.slice(R,R+BATCH);R+=next.length;ensureCss(next);grid.insertAdjacentHTML('beforeend',next.map(cellHtml).join(''));$('more').hidden=R>=F.length};
+const render=()=>{grid.innerHTML='';R=0;more();$('empty').hidden=F.length>0};
+const cellsNow=()=>[...grid.children];
+const cellOf=n=>grid.querySelector(`.cell[data-n="${n}"]`);
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'900px 0px'});
+render();io.observe($('more'));
+const shown=()=>F;
+// controls
+$('colors').innerHTML=COLORS.map(([l,v])=>`<button class="opt" data-c="${v||''}" aria-pressed="false"><i style="background:${v||'var(--ink)'}"></i>${l}</button>`).join('')+`<label class="opt custom"><i></i>Custom<em id="hex"></em><input type="color" id="cc" aria-label="Custom color" value="#1238ff"></label>`;
+const applyLook=()=>{document.documentElement.style.setProperty('--ic',st.color||'var(--ink)');document.documentElement.style.setProperty('--sw',st.sw);$('w').value=st.sw;$('w').style.setProperty('--f',(st.sw-1)/2);$('wv').textContent=st.sw;
+  document.querySelectorAll('.opt[data-c]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.c||null)===st.color)));
+  const cu=st.color&&!COLORS.some(c=>c[1]===st.color);document.querySelector('.opt.custom').setAttribute('aria-pressed',String(!!cu));$('hex').textContent=cu?st.color.toUpperCase():'';
+  if(st.cur){$('code').textContent=fileSvg(st.cur);const d=document.querySelector('.stage .dim');if(d)d.textContent='24 × 24 · '+st.sw+' px'}save()};
+$('colors').addEventListener('click',e=>{const b=e.target.closest('.opt[data-c]');if(!b)return;st.color=b.dataset.c||null;applyLook();setPop(false);$('cbtn').focus()});
+const setPop=on=>{$('pop').hidden=!on;$('cbtn').setAttribute('aria-expanded',on);if(on)($('colors').querySelector('[aria-pressed=true]')||$('colors').querySelector('.opt')).focus()};
+$('cbtn').addEventListener('click',()=>setPop($('pop').hidden));
+document.addEventListener('click',e=>{if(!$('pop').hidden&&!e.target.closest('.cpick'))setPop(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden){setPop(false);$('cbtn').focus();e.stopImmediatePropagation()}},true);
+$('cc').addEventListener('input',e=>{st.color=e.target.value;applyLook()});
+$('w').addEventListener('input',e=>{st.sw=+e.target.value;applyLook()});
+$('all').addEventListener('click',e=>{const on=grid.classList.toggle('play');e.currentTarget.setAttribute('aria-checked',on)});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{const q=e.target.value.trim().toLowerCase();
+  F=list.map(a=>a[0]).filter(n=>!q||(n+' '+byName[n][1]+' '+(TAGS[n]||[]).join(' ')).toLowerCase().includes(q));render()},120)});
+// drawer
+const GUIDE=`<svg class="guide" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><g><circle cx="200" cy="150" r="112" stroke-dasharray="4 5"/><circle cx="200" cy="150" r="72" opacity=".6"/><path d="M0 150H400M200 0V300" stroke-dasharray="14 4 2 4"/><path d="M116 66 284 234M284 66 116 234" stroke-dasharray="2 6" opacity=".7"/><rect x="116" y="66" width="168" height="168" opacity=".5"/></g><g fill="currentColor" stroke="none"><circle cx="200" cy="38" r="2.5"/><circle cx="312" cy="150" r="2.5"/><circle cx="200" cy="262" r="2.5"/><circle cx="88" cy="150" r="2.5"/></g></svg>`;
+const open=n=>{st.cur=n;ensureCss([n]);const a=byName[n];$('dn').textContent=n;$('ds').textContent=a[1];$('dk').textContent=a[3]?'Family animation · picked from its name':'Hand-tuned';$('stage').innerHTML=GUIDE+svg(n)+'<span class="dim">24 × 24 · '+st.sw+' px</span>';$('code').textContent=fileSvg(n);
+  cellsNow().forEach(c=>c.classList.toggle('cur',c.dataset.n===n));$('sel1').textContent=st.sel.has(n)?'Remove from set':'Add to set';
+  $('drawer').classList.add('on');$('drawer').setAttribute('aria-hidden','false');$('scrim').classList.add('on');if(!$('drawer').contains(document.activeElement))$('close').focus({preventScroll:true})};
+const close=()=>{$('drawer').classList.remove('on');$('drawer').setAttribute('aria-hidden','true');$('scrim').classList.remove('on');cellsNow().forEach(c=>c.classList.remove('cur'));
+  const c=cellOf(st.cur);st.cur=null;c&&c.querySelector('.open').focus({preventScroll:true})};
+const step=d=>{const s=shown();if(!s.length)return;let i=s.indexOf(st.cur);i=(i+d+s.length)%s.length;while(i>=R)more();open(s[i]);const c=cellOf(s[i]);c&&c.scrollIntoView({block:'nearest'})};
+$('close').onclick=close;$('scrim').onclick=close;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(!st.cur)return;if(e.key==='Escape')close();else if(e.target.tagName!=='INPUT'&&e.key==='ArrowRight')step(1);else if(e.target.tagName!=='INPUT'&&e.key==='ArrowLeft')step(-1)});
+const seg=(id,key,attr)=>{const g=$(id);const sync=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]==String(st[key]))));sync();
+  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=key==='size'?+b.dataset[attr]:b.dataset[attr];sync();applyLook()})};
+seg('mode','mode','m');seg('size','size','s');
+// selection
+const syncSel=()=>{cellsNow().forEach(c=>{const on=st.sel.has(c.dataset.n);c.classList.toggle('sel',on);c.querySelector('.pick').setAttribute('aria-pressed',on)});
+  const n=st.sel.size;$('bc').textContent=`${n} selected`;$('bt').innerHTML=[...st.sel].slice(-4).map(svg).join('');$('bar').classList.toggle('on',n>0);grid.classList.toggle('picking',n>0);
+  if(st.cur)$('sel1').textContent=st.sel.has(st.cur)?'Remove from set':'Add to set'};
+const toggle=n=>{st.sel.has(n)?st.sel.delete(n):st.sel.add(n);syncSel()};
+grid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;if(e.target.closest('.pick'))toggle(c.dataset.n);else if(e.target.closest('.open')){if(st.sel.size&&(e.metaKey||e.shiftKey))toggle(c.dataset.n);else open(c.dataset.n)}});
+$('sel1').onclick=()=>toggle(st.cur);
+$('ball').onclick=()=>{shown().forEach(n=>st.sel.add(n));syncSel()};
+$('bclr').onclick=()=>{st.sel.clear();syncSel()};
+// copy + download
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('Copy was blocked here. Select the code and copy it by hand.')}};
+$('cp').onclick=()=>copy(fileSvg(st.cur),`Copied ${st.cur}.svg`);
+$('bcp').onclick=()=>copy([...st.sel].map(fileSvg).join('\n\n'),`Copied ${st.sel.size} SVGs`);
+let dl=null;
+const fail=e=>{if(e&&e.code==='declined')return;toast(e&&e.code==='rate_limited'?'One moment, then try again.':'That download didn’t go through.')};
+$('dl1').onclick=()=>dl.save({filename:`${st.cur}.svg`,data:fileSvg(st.cur)}).then(()=>toast('Saved')).catch(fail);
+$('bdl').onclick=async()=>{if(!window.JSZip){toast('Still loading the zip tool, try again in a second.');return}
+  const z=new JSZip();st.sel.forEach(n=>z.file(`${n}.svg`,fileSvg(n)));const blob=await z.generateAsync({type:'blob'});
+  dl.save({filename:'icons-in-motion.zip',data:blob}).then(()=>toast('Saved')).catch(fail)};
+let tries=0;const hook=()=>{if(window.claude&&claude.use){claude.use('downloads').then(d=>{if(!d)return;dl=d;$('dl1').hidden=false;$('bdl').hidden=false}).catch(()=>{})}else if(tries++<20)setTimeout(hook,300)};hook();
+applyLook();
+};
+// Turns a rule spec [name, verb, targets, noun, dir] into [name, story, css, true]. "@" is the scope, "%" the keyframe prefix.
+const genAnim = ([name, verb, tg, noun, dirS, bb]) => {
+  const t = tg && tg.length ? tg : null;
+  const S = t ? `@ :is(${t.map(i => '.e' + i).join(',')})` : '@>*';
+  const ids = t || [];
+  const box = o => t && bb ? `transform-origin:${bb[0]}px ${o === 'b' ? bb[3] : o === 't' ? bb[2] : bb[1]}px;` : t ? `transform-box:fill-box;transform-origin:${o === 'b' ? '50% 100%' : o === 't' ? '50% 0' : 'center'};` : `transform-origin:${o === 'b' ? '12px 22px' : o === 't' ? '12px 2px' : '12px 12px'};`;
+  const [dx, dy] = dirS ? dirS.split(',').map(Number) : [0, -1];
+  const dw = (dy < 0 ? 'up' : dy > 0 ? 'down' : '') + (dx && dy ? ' and ' : '') + (dx > 0 ? 'right' : dx < 0 ? 'left' : '');
+  const N = noun ? `The ${noun}` : '';
+  const stag = (k, n = 24) => Array.from({ length: t ? ids.length : n }, (_, i) => i ? `@ .e${t ? ids[i] : i + 1}{animation-delay:${(i * k).toFixed(2)}s}` : '').join('');
+  let c = '', story = '';
+  switch (verb) {
+    case 'draw': c = `${S}{stroke-dasharray:1 2;animation:%d 2s ease-out infinite both}${stag(.12)}@keyframes %d{0%,8%{stroke-dashoffset:1.02}50%,100%{stroke-dashoffset:0}}`;
+      story = noun === 'slash' ? 'Gets struck through' : noun === 'lines' ? 'Its lines write themselves in' : `${N || 'It'} draws itself in`; break;
+    case 'sketch': c = `${S}{stroke-dasharray:1 2;animation:%d 2.6s ease-in-out infinite both}${stag(.1)}@keyframes %d{0%{stroke-dashoffset:1.02}55%,100%{stroke-dashoffset:0}}`; story = 'Sketches itself, stroke by stroke'; break;
+    case 'write': c = `${S}{stroke-dasharray:1 2;animation:%d 2.4s ease-in-out infinite both}${stag(.15)}@keyframes %d{0%{stroke-dashoffset:1.02}45%,100%{stroke-dashoffset:0}}`; story = 'Writes itself in, line by line'; break;
+    case 'turn': c = t ? `${S}{${box()}animation:%t 1.8s cubic-bezier(.6,0,.3,1.3) infinite}@keyframes %t{0%{transform:rotate(0) scale(1)}40%{transform:rotate(90deg) scale(1.15)}60%,100%{transform:rotate(90deg) scale(1)}}`
+      : `${S}{${box()}animation:%t 3s cubic-bezier(.6,0,.3,1) infinite}@keyframes %t{0%{transform:rotate(0)}70%,100%{transform:rotate(360deg)}}`;
+      story = t ? `${N} turns into place` : 'Turns all the way around'; break;
+    case 'pulse': c = `${S}{${box()}animation:%p 1.6s ease-in-out infinite}@keyframes %p{0%,50%,100%{transform:scale(1)}25%{transform:scale(1.18)}}`; story = N ? `${N} pulses` : 'Pulses with a little energy'; break;
+    case 'pop': c = `${S}{${box()}animation:%p 2s cubic-bezier(.3,1.4,.5,1) infinite both}${stag(.1)}@keyframes %p{0%{transform:scale(0);opacity:0}30%{transform:scale(1.12);opacity:1}42%,100%{transform:scale(1);opacity:1}}`; story = N ? `${N} pops in` : 'Pops into place'; break;
+    case 'nudge': c = `${S}{animation:%n 1.6s ease-in-out infinite}@keyframes %n{0%,70%,100%{transform:translate(0,0)}30%{transform:translate(${dx * 3}px,${dy * 3}px)}45%{transform:translate(${-dx * .8}px,${-dy * .8}px)}58%{transform:translate(${dx * .4}px,${dy * .4}px)}}`;
+      story = noun ? `The arrow nudges ${dw}` : `Nudges ${dw}`; break;
+    case 'shoot': c = `${S}{animation:%s 1.8s ease-in-out infinite}@keyframes %s{0%,15%{transform:translate(0,0);opacity:1}45%{transform:translate(${dx * 8}px,${dy * 8}px);opacity:0}46%{transform:translate(${-dx * 7}px,${-dy * 7}px);opacity:0}75%,100%{transform:translate(0,0);opacity:1}}`; story = `Shoots ${dw}, then comes back around`; break;
+    case 'spin': c = `${S}{${box()}animation:%s 1.6s cubic-bezier(.6,0,.3,1) infinite}@keyframes %s{0%{transform:rotate(0)}70%,100%{transform:rotate(${dx < 0 ? -360 : 360}deg)}}`; story = N ? `${N} spin around` : 'Goes all the way around'; break;
+    case 'rock': c = `${S}{${box()}animation:%r 1.8s ease-in-out infinite}@keyframes %r{0%,75%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}55%{transform:rotate(6deg)}}`; story = 'Rocks back, then forward'; break;
+    case 'bars': c = `${S}{transform-box:fill-box;transform-origin:50% 100%;animation:%b 2.2s cubic-bezier(.3,1.3,.5,1) infinite both}${stag(.12)}@keyframes %b{0%{transform:scaleY(0)}35%,100%{transform:scaleY(1)}}`; story = 'Its bars grow, one by one'; break;
+    case 'waves': c = `${S}{animation:%w 1.8s ease-out infinite both}${stag(.15)}@keyframes %w{0%{opacity:.15}15%,60%{opacity:1}75%,100%{opacity:.15}}`; story = 'Sends out its signal, wave by wave'; break;
+    case 'beat': c = `${S}{${box()}animation:%h 1.3s ease-in-out infinite}@keyframes %h{0%{transform:scale(1)}12%{transform:scale(1.16)}22%{transform:scale(.96)}32%{transform:scale(1.1)}46%,100%{transform:scale(1)}}`; story = N ? `${N} beats` : 'Beats: lub, then dub'; break;
+    case 'twinkle': c = `${S}{${box()}animation:%k 2s ease-in-out infinite}@keyframes %k{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(.75) rotate(-15deg)}60%{transform:scale(1.1) rotate(8deg)}}`; story = N ? `${N} twinkles` : 'Twinkles'; break;
+    case 'swing': c = `${S}{${box('t')}animation:%s 1.8s ease-in-out infinite}@keyframes %s{0%{transform:rotate(0)}8%{transform:rotate(12deg)}20%{transform:rotate(-10deg)}32%{transform:rotate(7deg)}44%{transform:rotate(-4deg)}56%{transform:rotate(2deg)}66%,100%{transform:rotate(0)}}`; story = N ? `${N} swings` : 'Swings from the top'; break;
+    case 'flicker': c = `${S}{animation:%f 1.8s linear infinite}@keyframes %f{0%,100%{opacity:1}8%{opacity:.15}14%{opacity:1}20%{opacity:.3}26%{opacity:1}}`; story = N ? `${N} flickers` : 'Flickers to life'; break;
+    case 'drift': c = `${S}{animation:%d 3s ease-in-out infinite}@keyframes %d{0%,100%{transform:translateX(0)}50%{transform:translateX(1.8px)}}`; story = 'Drifts by'; break;
+    case 'sway': c = `${S}{${box('b')}animation:%s 2.8s ease-in-out infinite}@keyframes %s{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}`; story = 'Sways gently'; break;
+    case 'ring': c = `${S}{${box()}animation:%r 1.6s ease-in-out infinite}@keyframes %r{0%,35%,100%{transform:rotate(0)}5%,15%{transform:rotate(-12deg)}10%,20%{transform:rotate(12deg)}25%{transform:rotate(-8deg)}30%{transform:rotate(6deg)}}`; story = 'Rattles for attention'; break;
+    case 'wave': c = `${S}{${box('b')}animation:%w 1.8s ease-in-out infinite}@keyframes %w{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(12deg)}20%,40%{transform:rotate(-7deg)}}`; story = 'Swings into action'; break;
+    case 'drive': c = `${S}{animation:%c 2.6s ease-in-out infinite}@keyframes %c{0%,10%{transform:translateX(0);opacity:1}45%{transform:translateX(16px);opacity:0}46%{transform:translateX(-16px);opacity:0}80%,100%{transform:translateX(0);opacity:1}}`; story = 'Heads off, then comes back around'; break;
+    case 'blink': c = `${S}{${box()}animation:%b 2.6s ease-in-out infinite}@keyframes %b{0%,40%,52%,100%{transform:scaleY(1)}46%{transform:scaleY(.1)}}`; story = 'Blinks'; break;
+    case 'hop': c = `${S}{animation:%h 1.6s ease-in-out infinite}@keyframes %h{0%,30%,60%,100%{transform:translateY(0)}15%,45%{transform:translateY(-2.5px)}}`; story = 'Hops twice'; break;
+    case 'bounce': c = `${S}{transform-origin:12px 22px;animation:%b 2s ease-in infinite both}@keyframes %b{0%{transform:translateY(-5px) scale(1,1);opacity:0}30%{transform:translateY(0) scale(1,1);opacity:1}38%{transform:translateY(0) scale(1.06,.94)}48%,100%{transform:translateY(0) scale(1,1);opacity:1}}`; story = 'Bounces in'; break;
+    case 'drop': c = `${S}{animation:%d 2s ease-out infinite both}@keyframes %d{0%{transform:translateY(-5px);opacity:0}30%{transform:translateY(0);opacity:1}38%{transform:translateY(.8px)}46%,100%{transform:translateY(0);opacity:1}}`; story = N ? `${N} drops in` : 'Drops in and settles'; break;
+    case 'lift': c = `${S}{transform-origin:12px 20px;animation:%l 2s ease-in-out infinite}@keyframes %l{0%,70%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-1.5px) rotate(-4deg)}55%{transform:translateY(0) rotate(1deg)}}`; story = 'Lifts off the page, then settles'; break;
+    case 'tilt': c = `${S}{${box('b')}animation:%t 2s ease-in-out infinite}@keyframes %t{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}`; story = 'Tips and settles'; break;
+    case 'tick': c = `${S}{${box()}animation:%k 2.4s steps(12) infinite}@keyframes %k{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}`; story = 'Ticks all the way around'; break;
+    case 'bob': c = `${S}{transform-origin:12px 22px;animation:%m 1s ease-in-out infinite}@keyframes %m{0%,50%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-6deg) translateY(-1px)}75%{transform:rotate(6deg) translateY(-1px)}}`; story = N ? `${N} bobs to the beat` : 'Bobs to the beat'; break;
+    case 'wobble': c = `${S}{${box()}animation:%w 1.8s ease-in-out infinite}@keyframes %w{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(-10deg)}20%{transform:rotate(10deg)}30%{transform:rotate(-8deg)}40%{transform:rotate(6deg)}50%{transform:rotate(-3deg)}}`; story = N ? `${N} wobbles` : 'Wobbles, then steadies'; break;
+    case 'orbit': c = `${S}{${box()}animation:%o 2s ease-in-out infinite}@keyframes %o{0%{transform:rotate(0) translate(0) rotate(0)}15%{transform:rotate(0) translate(1.5px) rotate(0)}85%{transform:rotate(360deg) translate(1.5px) rotate(-360deg)}100%{transform:rotate(360deg) translate(0) rotate(-360deg)}}`; story = N ? `${N} sweeps in a circle` : 'Sweeps in a slow circle'; break;
+    case 'scribble': c = `${S}{transform-origin:3px 21px;animation:%p 1.6s ease-in-out infinite}@keyframes %p{0%,60%,100%{transform:translate(0,0) rotate(0)}15%,45%{transform:translate(1.5px,-1px) rotate(-4deg)}30%{transform:translate(3px,0) rotate(0)}}`; story = 'Scribbles a line'; break;
+    default: c = `${S}{stroke-dasharray:1 2;animation:%d 2.6s ease-in-out infinite both}${stag(.1)}@keyframes %d{0%{stroke-dashoffset:1.02}55%,100%{stroke-dashoffset:0}}`; story = 'Sketches itself, stroke by stroke';
+  }
+  return [name, story, c, true];
+};
+
+{const L=document.getElementById('lic'),B=document.getElementById('licbtn'),X=document.getElementById('licx'),SC=document.getElementById('scrim');
+const lo=()=>{L.hidden=false;SC.classList.add('on');X.focus()},lc=()=>{L.hidden=true;if(!document.getElementById('drawer').classList.contains('on'))SC.classList.remove('on');B.focus()};
+B.addEventListener('click',lo);X.addEventListener('click',lc);SC.addEventListener('click',()=>{if(!L.hidden)lc()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!L.hidden){lc();e.stopImmediatePropagation()}},true);}
+const grid0=document.getElementById('grid');grid0.innerHTML='<p class="empty">Loading icons…</p>';
+fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{grid0.innerHTML='<p class="empty">The icons didn’t load. Try reloading the page.</p>'});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</body>
+</html>

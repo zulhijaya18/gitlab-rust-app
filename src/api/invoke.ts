@@ -3,13 +3,18 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  Approvals,
+  Commit,
   DiffFile,
   Discussion,
   Issue,
+  IssueScope,
   Job,
   MemoryUsage,
   MergeRequest,
   MrScope,
+  MrSummary,
+  Project,
   Pipeline,
   User,
 } from "./types";
@@ -21,13 +26,25 @@ export const api = {
   logout: () => invoke<void>("logout"),
 
   // merge requests
-  listMergeRequests: (scope: MrScope) => invoke<MergeRequest[]>("list_merge_requests", { scope }),
+  listMergeRequests: (scope: MrScope, projectPath: string | null) =>
+    invoke<MrSummary[]>("list_merge_requests", { scope, projectPath }),
   getMergeRequest: (projectId: number, iid: number) =>
     invoke<MergeRequest>("get_merge_request", { projectId, iid }),
   getMergeRequestDiffs: (projectId: number, iid: number) =>
     invoke<DiffFile[]>("get_merge_request_diffs", { projectId, iid }),
   getMergeRequestDiscussions: (projectId: number, iid: number) =>
     invoke<Discussion[]>("get_merge_request_discussions", { projectId, iid }),
+  getMergeRequestApprovals: (projectId: number, iid: number) =>
+    invoke<Approvals>("get_merge_request_approvals", { projectId, iid }),
+  listMergeRequestCommits: (projectId: number, iid: number) =>
+    invoke<Commit[]>("list_merge_request_commits", { projectId, iid }),
+  listMergeRequestPipelines: (projectId: number, iid: number) =>
+    invoke<Pipeline[]>("list_merge_request_pipelines", { projectId, iid }),
+  mergeMergeRequest: (projectId: number, iid: number) => invoke<void>("merge_merge_request", { projectId, iid }),
+  replyToDiscussion: (projectId: number, iid: number, discussionId: string, body: string) =>
+    invoke<void>("reply_merge_request_discussion", { projectId, iid, discussionId, body }),
+  resolveDiscussion: (projectId: number, iid: number, discussionId: string, resolved: boolean) =>
+    invoke<void>("resolve_merge_request_discussion", { projectId, iid, discussionId, resolved }),
   approveMergeRequest: (projectId: number, iid: number) =>
     invoke<void>("approve_merge_request", { projectId, iid }),
 
@@ -39,7 +56,16 @@ export const api = {
   retryJob: (projectId: number, jobId: number) => invoke<Job>("retry_job", { projectId, jobId }),
 
   // issues
-  listIssues: () => invoke<Issue[]>("list_issues"),
+  listIssues: (scope: IssueScope, projectId: number | null) =>
+    invoke<Issue[]>("list_issues", { scope, projectId }),
+
+  // projects
+  listProjects: () => invoke<Project[]>("list_projects"),
+  listIssueRelatedMergeRequests: (projectId: number, iid: number) =>
+    invoke<MergeRequest[]>("list_issue_related_merge_requests", { projectId, iid }),
+  addIssueComment: (projectId: number, iid: number, body: string) =>
+    invoke<void>("add_issue_comment", { projectId, iid, body }),
+  closeIssue: (projectId: number, iid: number) => invoke<void>("close_issue", { projectId, iid }),
 
   // system
   memoryUsage: () => invoke<MemoryUsage>("memory_usage"),

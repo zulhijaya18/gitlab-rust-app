@@ -5,6 +5,7 @@
 use reqwest::{Method, RequestBuilder, Response};
 use serde::de::DeserializeOwned;
 
+use super::graphql::{self, GraphQlResponse, MergeRequestSummary, MergeRequestsData};
 use super::models::*;
 use crate::error::{AppError, AppResult};
 
@@ -40,9 +41,14 @@ impl GitLabClient {
 
     // ---- Merge requests ---------------------------------------------------
 
-    pub async fn merge_requests(&self, query: &str) -> AppResult<Vec<MergeRequest>> {
-        self.get_json(&format!("/merge_requests?state=opened&per_page={PER_PAGE}&{query}"))
-            .await
+    /// Daftar MR lewat GraphQL. `field` adalah koneksi di `currentUser`,
+    /// mis. `assignedMergeRequests(state: opened, first: 50)`.
+    pub async fn merge_request_summaries(&self, field: &str) -> AppResult<Vec<MergeRequestSummary>> {
+        let data: MergeRequestsData = self.graphql(&graphql::merge_requests_query(field)).await?;
+        Ok(data
+            .current_user
+            .map(|u| u.list.nodes.into_iter().map(Into::into).collect())
+            .unwrap_or_default())
     }
 
     pub async fn merge_request(&self, project_id: u64, iid: u64) -> AppResult<MergeRequest> {
@@ -66,6 +72,66 @@ impl GitLabClient {
             "/projects/{project_id}/merge_requests/{iid}/discussions?per_page={PER_PAGE}"
         ))
         .await
+    }
+
+    pub async fn merge_request_approvals(&self, project_id: u64, iid: u64) -> AppResult<Approvals> {
+        let raw: ApprovalsRaw = self
+            .get_json(&format!("/projects/{project_id}/merge_requests/{iid}/approvals"))
+            .await?;
+        Ok(raw.into())
+    }
+
+    pub async fn merge_request_commits(&self, project_id: u64, iid: u64) -> AppResult<Vec<Commit>> {
+        self.get_json(&format!(
+            "/projects/{project_id}/merge_requests/{iid}/commits?per_page={PER_PAGE}"
+        ))
+        .await
+    }
+
+    pub async fn merge_request_pipelines(&self, project_id: u64, iid: u64) -> AppResult<Vec<Pipeline>> {
+        self.get_json(&format!(
+            "/projects/{project_id}/merge_requests/{iid}/pipelines?per_page={PER_PAGE}"
+        ))
+        .await
+    }
+
+    pub async fn merge_merge_request(&self, project_id: u64, iid: u64) -> AppResult<()> {
+        self.send(Method::PUT, &format!("/projects/{project_id}/merge_requests/{iid}/merge"))
+            .await
+            .map(drop)
+    }
+
+    pub async fn reply_to_discussion(
+        &self,
+        project_id: u64,
+        iid: u64,
+        discussion_id: &str,
+        body: &str,
+    ) -> AppResult<()> {
+        let request = self
+            .request(
+                Method::POST,
+                &format!("/projects/{project_id}/merge_requests/{iid}/discussions/{discussion_id}/notes"),
+            )
+            .json(&serde_json::json!({ "body": body }));
+        self.execute(request).await.map(drop)
+    }
+
+    pub async fn resolve_discussion(
+        &self,
+        project_id: u64,
+        iid: u64,
+        discussion_id: &str,
+        resolved: bool,
+    ) -> AppResult<()> {
+        self.send(
+            Method::PUT,
+            &format!(
+                "/projects/{project_id}/merge_requests/{iid}/discussions/{discussion_id}?resolved={resolved}"
+            ),
+        )
+        .await
+        .map(drop)
     }
 
     pub async fn approve_merge_request(&self, project_id: u64, iid: u64) -> AppResult<()> {
@@ -102,13 +168,71 @@ impl GitLabClient {
         Ok(response.json().await?)
     }
 
+    // ---- Projects ---------------------------------------------------------
+
+    /// Project yang diberi bintang oleh user, terbaru aktif di atas.
+    pub async fn starred_projects(&self) -> AppResult<Vec<Project>> {
+        self.get_json(
+            "/projects?starred=true&simple=true&archived=false&order_by=last_activity_at&per_page=100",
+        )
+        .await
+    }
+
     // ---- Issues -----------------------------------------------------------
 
-    pub async fn issues_assigned_to_me(&self) -> AppResult<Vec<Issue>> {
+    /// Issue lintas project, atau hanya di `project_id` jika diisi. Semua halaman (100 per halaman), berhenti di halaman terakhir atau `max_pages`.
+    pub async fn issues_all(
+        &self,
+        project_id: Option<u64>,
+        query: &str,
+        max_pages: u32,
+    ) -> AppResult<Vec<Issue>> {
+        const PAGE_SIZE: usize = 100;
+        let base = match project_id {
+            Some(id) => format!("/projects/{id}/issues"),
+            None => "/issues".to_string(),
+        };
+        let mut all = Vec::new();
+        for page in 1..=max_pages {
+            let batch: Vec<Issue> = self
+                .get_json(&format!(
+                    "{base}?with_labels_details=true&per_page={PAGE_SIZE}&page={page}&{query}"
+                ))
+                .await?;
+            let full = batch.len() == PAGE_SIZE;
+            all.extend(batch);
+            if !full {
+                break;
+            }
+        }
+        Ok(all)
+    }
+
+    pub async fn issue_related_merge_requests(
+        &self,
+        project_id: u64,
+        iid: u64,
+    ) -> AppResult<Vec<MergeRequest>> {
         self.get_json(&format!(
-            "/issues?scope=assigned_to_me&state=opened&per_page={PER_PAGE}"
+            "/projects/{project_id}/issues/{iid}/related_merge_requests"
         ))
         .await
+    }
+
+    pub async fn add_issue_note(&self, project_id: u64, iid: u64, body: &str) -> AppResult<()> {
+        let request = self
+            .request(Method::POST, &format!("/projects/{project_id}/issues/{iid}/notes"))
+            .json(&serde_json::json!({ "body": body }));
+        self.execute(request).await.map(drop)
+    }
+
+    pub async fn close_issue(&self, project_id: u64, iid: u64) -> AppResult<()> {
+        self.send(
+            Method::PUT,
+            &format!("/projects/{project_id}/issues/{iid}?state_event=close"),
+        )
+        .await
+        .map(drop)
     }
 
     // ---- Helper -----------------------------------------------------------
@@ -119,13 +243,34 @@ impl GitLabClient {
             .header("PRIVATE-TOKEN", &self.token)
     }
 
+    async fn graphql<T: DeserializeOwned>(&self, query: &str) -> AppResult<T> {
+        let request = self
+            .http
+            .post(format!("{}/api/graphql", self.base_url))
+            .bearer_auth(&self.token)
+            .json(&serde_json::json!({ "query": query }));
+        let response: GraphQlResponse<T> = self.execute(request).await?.json().await?;
+        if let Some(errors) = response.errors.filter(|e| !e.is_empty()) {
+            let message = errors.into_iter().map(|e| e.message).collect::<Vec<_>>().join("; ");
+            return Err(AppError::Api { status: 200, message });
+        }
+        response.data.ok_or(AppError::Api {
+            status: 200,
+            message: "GraphQL tidak mengembalikan data".into(),
+        })
+    }
+
     async fn get_json<T: DeserializeOwned>(&self, path: &str) -> AppResult<T> {
         Ok(self.send(Method::GET, path).await?.json().await?)
     }
 
-    /// Kirim request dan ubah status non-2xx menjadi `AppError::Api`.
     async fn send(&self, method: Method, path: &str) -> AppResult<Response> {
-        let response = self.request(method, path).send().await?;
+        self.execute(self.request(method, path)).await
+    }
+
+    /// Kirim request dan ubah status non-2xx menjadi `AppError::Api`.
+    async fn execute(&self, request: RequestBuilder) -> AppResult<Response> {
+        let response = request.send().await?;
         let status = response.status();
         if status.is_success() {
             return Ok(response);

@@ -5,12 +5,11 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use crate::error::{AppError, AppResult};
-use crate::gitlab::{GitLabClient, User};
+use crate::gitlab::GitLabClient;
 
-/// Sesi login aktif: client GitLab dan user pemilik token.
+/// Sesi login aktif: client GitLab yang membawa token.
 pub struct Session {
     pub client: GitLabClient,
-    pub user: User,
 }
 
 #[derive(Default)]

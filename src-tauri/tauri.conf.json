@@ -13,8 +13,10 @@
     "windows": [
       {
         "title": "glab-rust",
-        "width": 800,
-        "height": 600
+        "width": 1200,
+        "minWidth": 900,
+        "height": 800,
+        "minHeight": 600
       }
     ],
     "security": {

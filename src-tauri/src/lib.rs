@@ -6,7 +6,7 @@ mod gitlab;
 mod state;
 mod storage;
 
-use commands::{auth, issues, merge_requests, pipelines, system};
+use commands::{auth, issues, merge_requests, pipelines, projects, system};
 use state::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -23,11 +23,21 @@ pub fn run() {
             merge_requests::get_merge_request_diffs,
             merge_requests::get_merge_request_discussions,
             merge_requests::approve_merge_request,
+            merge_requests::get_merge_request_approvals,
+            merge_requests::list_merge_request_commits,
+            merge_requests::list_merge_request_pipelines,
+            merge_requests::merge_merge_request,
+            merge_requests::reply_merge_request_discussion,
+            merge_requests::resolve_merge_request_discussion,
             pipelines::list_pipelines,
             pipelines::list_pipeline_jobs,
             pipelines::get_job_log,
             pipelines::retry_job,
+            projects::list_projects,
             issues::list_issues,
+            issues::list_issue_related_merge_requests,
+            issues::add_issue_comment,
+            issues::close_issue,
             system::memory_usage,
         ])
         .run(tauri::generate_context!())

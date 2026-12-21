@@ -1,0 +1,57 @@
+/* Design tokens dari desain. Dark default. Light mengikuti sistem, atau dipaksa lewat data-theme (lihat lib/theme.ts). */
+
+:root {
+  --bg: #0e1116;
+  --panel: #151a22;
+  --panel-alt: #1b212b;
+  --border: #262e3a;
+  --text: #e8ecf2;
+  --muted: #9aa6b8;
+  --accent: #7aa2ff;
+  --success: #5fd38d;
+  --danger: #ff7a7a;
+  --warning: #f5c451;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  color-scheme: dark;
+}
+
+/* Light: dipakai saat data-theme="light", atau saat sistem light dan belum ada pilihan. */
+:root[data-theme="light"] {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --panel-alt: #eef1f6;
+  --border: #dde2ea;
+  --text: #14181f;
+  --muted: #5b6779;
+  --accent: #2f5fd0;
+  --success: #167a44;
+  --danger: #b42318;
+  --warning: #8a5a00;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-alt: #eef1f6;
+    --border: #dde2ea;
+    --text: #14181f;
+    --muted: #5b6779;
+    --accent: #2f5fd0;
+    --success: #167a44;
+    --danger: #b42318;
+    --warning: #8a5a00;
+    color-scheme: light;
+  }
+}

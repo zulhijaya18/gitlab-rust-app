@@ -12,7 +12,7 @@ pub async fn login(state: State<'_, AppState>, base_url: String, token: String) 
     let client = GitLabClient::new(&base_url, token.clone())?;
     let user = client.current_user().await?;
     keychain::save(&Credentials { base_url: client.base_url().to_string(), token })?;
-    state.set_session(Session { client, user: user.clone() }).await;
+    state.set_session(Session { client }).await;
     Ok(user)
 }
 
@@ -25,13 +25,14 @@ pub async fn restore_session(state: State<'_, AppState>) -> AppResult<Option<Use
     };
     let client = GitLabClient::new(&credentials.base_url, credentials.token)?;
     let user = client.current_user().await?;
-    state.set_session(Session { client, user: user.clone() }).await;
+    state.set_session(Session { client }).await;
     Ok(Some(user))
 }
 
 #[tauri::command]
 pub async fn logout(state: State<'_, AppState>) -> AppResult<()> {
-    keychain::delete()?;
+    // Hapus sesi di memori dulu, supaya tetap logout walau keychain gagal.
     state.clear_session().await;
+    keychain::delete()?;
     Ok(())
 }

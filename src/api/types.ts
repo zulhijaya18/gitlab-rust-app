@@ -21,12 +21,66 @@ export interface MergeRequest {
   targetBranch: string;
   author: User;
   webUrl: string;
+  createdAt: string | null;
   updatedAt: string;
-  /** Hanya terisi di detail MR. */
+  reviewers: User[];
+  userNotesCount: number;
+  // Field di bawah hanya terisi di detail MR.
   headPipeline: Pipeline | null;
+  hasConflicts: boolean;
+  /** mis. "mergeable", "not_approved", "conflict", "ci_must_pass". */
+  detailedMergeStatus: string | null;
 }
 
-export type MrScope = "assigned" | "reviewRequested" | "created";
+/** `approvalsRequired`/`approvalsLeft` hanya ada di GitLab berbayar. */
+export interface Approvals {
+  approvedBy: User[];
+  approvalsRequired: number | null;
+  approvalsLeft: number | null;
+}
+
+export interface Commit {
+  id: string;
+  shortId: string;
+  title: string;
+  authorName: string;
+  createdAt: string;
+  webUrl: string;
+}
+
+export type MrScope = "assigned" | "reviewRequested" | "created" | "merged";
+
+/** Baris daftar MR. Cermin `MergeRequestSummary` di `src-tauri/src/gitlab/graphql.rs`. */
+export interface MrSummary {
+  id: number;
+  iid: number;
+  projectId: number;
+  /** mis. "platform/web-app" */
+  projectPath: string;
+  projectUrl: string;
+  title: string;
+  description: string | null;
+  draft: boolean;
+  state: string;
+  sourceBranch: string;
+  targetBranch: string;
+  webUrl: string;
+  updatedAt: string;
+  author: Person | null;
+  userNotesCount: number;
+  /** Status huruf kecil: "success", "running", "failed", … */
+  pipeline: { id: number; status: string } | null;
+  reviewers: (Person & { approved: boolean })[];
+  /** Jumlah user yang sudah approve. */
+  approvals: number;
+  changes: { additions: number; deletions: number; fileCount: number } | null;
+}
+
+export interface Person {
+  name: string;
+  username: string;
+  avatarUrl?: string | null;
+}
 
 export interface DiffFile {
   oldPath: string;
@@ -39,6 +93,7 @@ export interface DiffFile {
 
 export interface Discussion {
   id: string;
+  individualNote: boolean;
   notes: Note[];
 }
 
@@ -50,6 +105,15 @@ export interface Note {
   system: boolean;
   resolvable: boolean;
   resolved: boolean | null;
+  /** Ada jika komentar menempel di baris diff. */
+  position: NotePosition | null;
+}
+
+export interface NotePosition {
+  oldPath: string | null;
+  newPath: string | null;
+  oldLine: number | null;
+  newLine: number | null;
 }
 
 export interface Pipeline {
@@ -80,12 +144,36 @@ export interface Issue {
   title: string;
   description: string | null;
   state: string;
-  labels: string[];
+  labels: Label[];
+  assignees: User[];
+  milestone: { title: string } | null;
+  /** "YYYY-MM-DD" */
   dueDate: string | null;
+  userNotesCount: number;
+  /** `full` mis. "platform/web-app#214". */
+  references: { full: string };
   webUrl: string;
   updatedAt: string;
 }
 
+export type IssueScope = "assigned" | "created" | "closed" | "needToDo";
+
+export interface Label {
+  name: string;
+  /** Warna hex dari GitLab. */
+  color: string;
+}
+
 export interface MemoryUsage {
   rssBytes: number;
+}
+
+/** Project berbintang. Cermin `Project` di `src-tauri/src/gitlab/models.rs`. */
+export interface Project {
+  id: number;
+  name: string;
+  /** mis. "platform/web-app" */
+  pathWithNamespace: string;
+  avatarUrl: string | null;
+  webUrl: string;
 }

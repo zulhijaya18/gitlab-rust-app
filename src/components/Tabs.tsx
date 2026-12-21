@@ -1,6 +1,8 @@
 interface Tab<T extends string> {
   value: T;
   label: string;
+  /** Angka kecil di samping label. Kosong = tidak ditampilkan. */
+  count?: number;
 }
 
 interface Props<T extends string> {
@@ -21,6 +23,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: Props<T>) {
           onClick={() => onChange(tab.value)}
         >
           {tab.label}
+          {tab.count !== undefined && <span className="tab-count">{tab.count}</span>}
         </button>
       ))}
     </div>

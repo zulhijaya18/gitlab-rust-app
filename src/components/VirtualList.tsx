@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { screenMemory } from "../lib/screenState";
 
 interface Props<T> {
   items: readonly T[];
@@ -8,12 +9,26 @@ interface Props<T> {
   renderRow: (item: T) => ReactNode;
   /** Baris ekstra di atas dan bawah area terlihat. */
   overscan?: number;
+  /** Jika diisi, posisi scroll diingat dan dipulihkan saat daftar dibuka lagi. */
+  scrollKey?: string;
 }
 
 /** Daftar panjang yang hanya me-render baris yang terlihat. */
-export function VirtualList<T>({ items, rowHeight, getKey, renderRow, overscan = 6 }: Props<T>) {
-  const [scrollTop, setScrollTop] = useState(0);
+export function VirtualList<T>({ items, rowHeight, getKey, renderRow, overscan = 6, scrollKey }: Props<T>) {
+  const saved = scrollKey ? ((screenMemory.get(`scroll:${scrollKey}`) as number | undefined) ?? 0) : 0;
+  const [scrollTop, setScrollTop] = useState(saved);
   const [viewport, setViewport] = useState(600);
+  const ref = useRef<HTMLDivElement>(null);
+  const restored = useRef<string | undefined>(undefined);
+
+  // Pulihkan scroll sekali per scrollKey, setelah ada baris untuk di-scroll.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || items.length === 0 || restored.current === scrollKey) return;
+    restored.current = scrollKey;
+    el.scrollTop = saved;
+    setScrollTop(el.scrollTop);
+  }, [scrollKey, items.length, saved]);
 
   const start = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
   const end = Math.min(items.length, Math.ceil((scrollTop + viewport) / rowHeight) + overscan);
@@ -22,9 +37,14 @@ export function VirtualList<T>({ items, rowHeight, getKey, renderRow, overscan =
     <div
       className="virtual-list"
       ref={(el) => {
+        ref.current = el;
         if (el && el.clientHeight !== viewport) setViewport(el.clientHeight);
       }}
-      onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+      onScroll={(e) => {
+        const top = e.currentTarget.scrollTop;
+        setScrollTop(top);
+        if (scrollKey) screenMemory.set(`scroll:${scrollKey}`, top);
+      }}
     >
       <div style={{ height: items.length * rowHeight, position: "relative" }}>
         {items.slice(start, end).map((item, i) => (
