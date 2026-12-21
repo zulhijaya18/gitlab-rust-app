@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="44 58 424 424" width="512" height="512" role="img" aria-label="glab-rust">
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff4f6d"/></linearGradient>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <path d="M118 112 L210 200 H302 L394 112 L424 298 L256 428 L88 298 Z" fill="#fff" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+      <path d="M282 228 L216 322 H256 L236 398 L306 296 H266 Z" fill="#000" stroke="#000" stroke-width="10" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" fill="url(#mark)" mask="url(#cut)"/>
+</svg>
