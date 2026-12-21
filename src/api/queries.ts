@@ -228,6 +228,15 @@ export function useCloseIssue(projectId: number, iid: number) {
   });
 }
 
+export function useMoveIssue(projectId: number, iid: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (move: { add: string[]; remove: string[]; close: boolean }) =>
+      api.moveIssue(projectId, iid, move.add, move.remove, move.close),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["issues"] }),
+  });
+}
+
 // ---- projects -------------------------------------------------------------
 
 /** Project berbintang. Bintang diatur di GitLab, jadi cukup dimuat ulang tiap 5 menit. */

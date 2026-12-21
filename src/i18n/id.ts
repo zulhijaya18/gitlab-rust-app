@@ -32,6 +32,9 @@ export const id: Record<MessageKey, Message> = {
   "nav.issues": "Issue",
   "nav.pipelines": "Pipeline",
   "sidebar.connected": "Terhubung",
+  "sidebar.logoutTitle": "Keluar dari GitLab?",
+  "sidebar.logoutMessage": "Token kamu akan dihapus dari keychain sistem. Kamu perlu memasukkannya lagi untuk masuk.",
+  "common.cancel": "Batal",
   "sidebar.logout": "Keluar",
   "memory.label": "Memori",
   "memory.tooltip": "RAM proses Rust (tanpa webview). Target di bawah 150 MB.",
@@ -169,6 +172,12 @@ export const id: Record<MessageKey, Message> = {
   "issues.noDue": "Tanpa tenggat",
   "issues.state.open": "Terbuka",
   "issues.state.closed": "Ditutup",
+  "issues.move.start": "Mulai kerjakan (WIP)",
+  "issues.move.toEngineer": "Kirim ke engineer review",
+  "issues.move.toPm": "Kirim ke PM review",
+  "issues.move.rework": "Kembali ke WIP (revisi)",
+  "issues.move.close": "Tutup issue (selesai)",
+  "issues.move.moving": "Memindahkan…",
   "issues.checklist": "Checklist {done} dari {total}",
   "issues.assignee": "Penanggung jawab",
   "issues.milestone": "Milestone",
@@ -181,6 +190,12 @@ export const id: Record<MessageKey, Message> = {
   "pipelines.enterProject": "Isi Project ID untuk melihat pipeline-nya.",
   "pipelines.jobs": "Job pipeline #{id}",
   "pipelines.loadingLog": "Memuat log…",
+
+  // mini window menu bar
+  "tray.allClear": "Beres. Tidak ada yang menunggu Anda.",
+  "tray.notConnected": "Belum terhubung. Buka glab-rust untuk login.",
+  "tray.open": "Buka glab-rust",
+  "tray.quit": "Keluar",
 
   // status GitLab
   "status.success": "Berhasil",

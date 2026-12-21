@@ -5,15 +5,30 @@ mod error;
 mod gitlab;
 mod state;
 mod storage;
+mod tray;
 
 use commands::{auth, issues, merge_requests, pipelines, projects, system};
 use state::AppState;
+use tauri::WindowEvent;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
+        .setup(|app| {
+            tray::init(app.handle())?;
+            Ok(())
+        })
+        // Tutup jendela utama = sembunyikan; app tetap hidup di menu bar.
+        .on_window_event(|window, event| {
+            if window.label() == tray::MAIN {
+                if let WindowEvent::CloseRequested { api, .. } = event {
+                    api.prevent_close();
+                    tray::hide_main(window);
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             auth::login,
             auth::restore_session,
@@ -38,7 +53,10 @@ pub fn run() {
             issues::list_issue_related_merge_requests,
             issues::add_issue_comment,
             issues::close_issue,
+            issues::move_issue,
             system::memory_usage,
+            system::open_in_main,
+            system::quit_app,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

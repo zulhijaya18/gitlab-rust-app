@@ -32,6 +32,9 @@ export const en = {
   "nav.pipelines": "Pipelines",
   "sidebar.connected": "Connected",
   "sidebar.logout": "Log out",
+  "sidebar.logoutTitle": "Log out of GitLab?",
+  "sidebar.logoutMessage": "Your token will be removed from the system keychain. You will need to enter it again to log in.",
+  "common.cancel": "Cancel",
   "memory.label": "Memory",
   "memory.tooltip": "RAM of the Rust process (webview not included). Target: under 150 MB.",
 
@@ -168,6 +171,12 @@ export const en = {
   "issues.noDue": "No due date",
   "issues.state.open": "Open",
   "issues.state.closed": "Closed",
+  "issues.move.start": "Start work (WIP)",
+  "issues.move.toEngineer": "Send to engineer review",
+  "issues.move.toPm": "Send to PM review",
+  "issues.move.rework": "Back to WIP (rework)",
+  "issues.move.close": "Close issue (done)",
+  "issues.move.moving": "Moving…",
   "issues.checklist": "Checklist {done} of {total}",
   "issues.assignee": "Assignee",
   "issues.milestone": "Milestone",
@@ -180,6 +189,12 @@ export const en = {
   "pipelines.enterProject": "Enter a project ID to see its pipelines.",
   "pipelines.jobs": "Jobs of pipeline #{id}",
   "pipelines.loadingLog": "Loading log…",
+
+  // mini window menu bar
+  "tray.allClear": "All clear. Nothing waits for you.",
+  "tray.notConnected": "Not connected. Open glab-rust to log in.",
+  "tray.open": "Open glab-rust",
+  "tray.quit": "Quit",
 
   // status GitLab
   "status.success": "Passed",

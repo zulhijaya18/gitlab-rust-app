@@ -235,6 +235,55 @@ impl GitLabClient {
         .map(drop)
     }
 
+    /// Nama label di project dengan huruf besar/kecil persis seperti di GitLab.
+    /// Menambah label lewat API dengan nama yang salah huruf akan membuat label baru,
+    /// jadi nama dicari dulu (termasuk label milik group induk).
+    pub async fn resolve_label(&self, project_id: u64, wanted: &str) -> AppResult<String> {
+        let labels: Vec<serde_json::Value> = self
+            .get_json(&format!(
+                "/projects/{project_id}/labels?include_ancestor_groups=true&per_page=100&search={}",
+                encode(wanted)
+            ))
+            .await?;
+        labels
+            .iter()
+            .filter_map(|l| l["name"].as_str())
+            .find(|name| name.eq_ignore_ascii_case(wanted))
+            .map(String::from)
+            .ok_or_else(|| AppError::Api {
+                status: 404,
+                message: format!("Label \"{wanted}\" tidak ada di project ini"),
+            })
+    }
+
+    /// Tambah/hapus label sekaligus, dan tutup issue kalau `close`.
+    pub async fn update_issue_labels(
+        &self,
+        project_id: u64,
+        iid: u64,
+        add: &[String],
+        remove: &[String],
+        close: bool,
+    ) -> AppResult<()> {
+        let list = |names: &[String]| names.iter().map(|n| encode(n)).collect::<Vec<_>>().join(",");
+        let mut query = Vec::new();
+        if !add.is_empty() {
+            query.push(format!("add_labels={}", list(add)));
+        }
+        if !remove.is_empty() {
+            query.push(format!("remove_labels={}", list(remove)));
+        }
+        if close {
+            query.push("state_event=close".to_string());
+        }
+        self.send(
+            Method::PUT,
+            &format!("/projects/{project_id}/issues/{iid}?{}", query.join("&")),
+        )
+        .await
+        .map(drop)
+    }
+
     // ---- Helper -----------------------------------------------------------
 
     fn request(&self, method: Method, path: &str) -> RequestBuilder {
@@ -284,4 +333,15 @@ impl GitLabClient {
             .collect();
         Err(AppError::Api { status: status.as_u16(), message })
     }
+}
+
+/// Percent-encoding untuk nilai query (mis. "bug/improvement" -> "bug%2Fimprovement").
+fn encode(value: &str) -> String {
+    value
+        .bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
 }

@@ -21,3 +21,19 @@ pub fn memory_usage() -> MemoryUsage {
     let rss_bytes = system.process(pid).map(|p| p.memory()).unwrap_or(0);
     MemoryUsage { rss_bytes }
 }
+
+/// Dari mini window: buka jendela utama dan minta React pindah ke `route`
+/// (JSON yang sama dengan tipe `Route` di src/app/routes.tsx).
+#[tauri::command]
+pub fn open_in_main(app: tauri::AppHandle, route: Option<serde_json::Value>) {
+    use tauri::Emitter;
+    crate::tray::show_main(&app);
+    if let Some(route) = route {
+        let _ = app.emit_to(crate::tray::MAIN, "external-navigate", route);
+    }
+}
+
+#[tauri::command]
+pub fn quit_app(app: tauri::AppHandle) {
+    app.exit(0);
+}

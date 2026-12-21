@@ -78,3 +78,25 @@ pub async fn add_issue_comment(
 pub async fn close_issue(state: State<'_, AppState>, project_id: u64, iid: u64) -> AppResult<()> {
     state.session().await?.client.close_issue(project_id, iid).await
 }
+
+/// Pindahkan status issue dengan menukar label. `add` adalah nama baku (dicocokkan ke label
+/// project tanpa membedakan huruf), `remove` adalah nama label persis seperti di issue.
+#[tauri::command]
+pub async fn move_issue(
+    state: State<'_, AppState>,
+    project_id: u64,
+    iid: u64,
+    add: Vec<String>,
+    remove: Vec<String>,
+    close: bool,
+) -> AppResult<()> {
+    let session = state.session().await?;
+    let mut resolved = Vec::with_capacity(add.len());
+    for name in &add {
+        resolved.push(session.client.resolve_label(project_id, name).await?);
+    }
+    session
+        .client
+        .update_issue_labels(project_id, iid, &resolved, &remove, close)
+        .await
+}

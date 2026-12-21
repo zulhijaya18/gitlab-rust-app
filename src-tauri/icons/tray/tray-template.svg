@@ -1,0 +1,12 @@
+<!-- Icon menu bar macOS (template): bentuk logo glab-rust, hitam di atas transparan.
+     macOS mewarnai ulang icon template sesuai menu bar terang/gelap.
+     Render ulang PNG: lihat komentar di src-tauri/src/tray.rs. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 38 464 464" width="44" height="44">
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <path d="M118 112 L210 200 H302 L394 112 L424 298 L256 428 L88 298 Z" fill="#fff" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+      <path d="M282 228 L216 322 H256 L236 398 L306 296 H266 Z" fill="#000" stroke="#000" stroke-width="10" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" fill="#000" mask="url(#cut)"/>
+</svg>

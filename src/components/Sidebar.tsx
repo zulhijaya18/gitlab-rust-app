@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useLogout } from "../api/queries";
 import type { User } from "../api/types";
 import { NAV_ITEMS, navNameOf, type Navigate, type Route } from "../app/routes";
+import { AppVersion } from "./AppVersion";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Icon } from "./icons/Icon";
 import { Logo } from "./Logo";
 import { MemoryMeter } from "./MemoryMeter";
@@ -17,6 +20,7 @@ interface Props {
 
 export function Sidebar({ user, route, navigate }: Props) {
   const logout = useLogout();
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const { t } = useI18n();
   const active = navNameOf(route);
 
@@ -64,7 +68,7 @@ export function Sidebar({ user, route, navigate }: Props) {
             <ThemeToggle />
             <button
               className="icon-button anim-hover"
-              onClick={() => logout.mutate()}
+              onClick={() => setConfirmLogout(true)}
               disabled={logout.isPending}
               title={t("sidebar.logout")}
               aria-label={t("sidebar.logout")}
@@ -74,6 +78,20 @@ export function Sidebar({ user, route, navigate }: Props) {
           </div>
         </div>
       </div>
+
+      <AppVersion />
+
+      {confirmLogout && (
+        <ConfirmDialog
+          title={t("sidebar.logoutTitle")}
+          message={t("sidebar.logoutMessage")}
+          confirmLabel={t("sidebar.logout")}
+          danger
+          busy={logout.isPending}
+          onConfirm={() => logout.mutate()}
+          onCancel={() => setConfirmLogout(false)}
+        />
+      )}
     </aside>
   );
 }

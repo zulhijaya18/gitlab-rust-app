@@ -76,3 +76,52 @@ export function matchesScope(issue: Issue, scope: IssueScope): boolean {
       return true;
   }
 }
+
+/**
+ * Alur status issue, semuanya lewat label:
+ *   open / staging / to do / bug/improvement -> wip -> engineer review -> pm review
+ *   pm review -> wip (ada feedback, dikerjakan ulang) atau closed (oleh PM)
+ */
+const ENTRY_LABELS = ["open", "staging", "to do", "bug/improvement", "bug/improvements"];
+
+/** Tombol "Close issue (done)" disembunyikan sementara. Ubah ke true untuk menampilkannya lagi. */
+const SHOW_CLOSE_MOVE = false;
+
+export interface IssueMove {
+  /** Key i18n untuk teks tombol. */
+  key:
+    | "issues.move.start"
+    | "issues.move.toEngineer"
+    | "issues.move.toPm"
+    | "issues.move.rework"
+    | "issues.move.close";
+  /** Label yang ditambah (nama baku, dicocokkan ke project di sisi Rust). */
+  add: string[];
+  /** Label yang dilepas, persis seperti tertulis di issue. */
+  remove: string[];
+  close: boolean;
+}
+
+/** Perpindahan yang tersedia untuk tahap issue saat ini. Kosong kalau issue sudah closed. */
+export function movesFor(issue: Issue): IssueMove[] {
+  if (issue.state !== "opened") return [];
+  const named = (names: string[]) =>
+    issue.labels.map((l) => l.name).filter((name) => names.includes(normalize(name)));
+
+  if (hasAny(issue, ["pm review"])) {
+    const remove = named(["pm review"]);
+    const moves: IssueMove[] = [{ key: "issues.move.rework", add: ["wip"], remove, close: false }];
+    if (SHOW_CLOSE_MOVE) moves.push({ key: "issues.move.close", add: ["closed"], remove, close: true });
+    return moves;
+  }
+  if (hasAny(issue, ["engineer review"])) {
+    return [{ key: "issues.move.toPm", add: ["pm review"], remove: named(["engineer review"]), close: false }];
+  }
+  if (hasAny(issue, ["wip"])) {
+    return [{ key: "issues.move.toEngineer", add: ["engineer review"], remove: named(["wip"]), close: false }];
+  }
+  if (hasAny(issue, ENTRY_LABELS)) {
+    return [{ key: "issues.move.start", add: ["wip"], remove: named(ENTRY_LABELS), close: false }];
+  }
+  return [];
+}

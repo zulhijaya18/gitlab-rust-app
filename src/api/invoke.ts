@@ -66,6 +66,8 @@ export const api = {
   addIssueComment: (projectId: number, iid: number, body: string) =>
     invoke<void>("add_issue_comment", { projectId, iid, body }),
   closeIssue: (projectId: number, iid: number) => invoke<void>("close_issue", { projectId, iid }),
+  moveIssue: (projectId: number, iid: number, add: string[], remove: string[], close: boolean) =>
+    invoke<void>("move_issue", { projectId, iid, add, remove, close }),
 
   // system
   memoryUsage: () => invoke<MemoryUsage>("memory_usage"),
