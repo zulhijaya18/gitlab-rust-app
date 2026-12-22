@@ -1,6 +1,6 @@
 //! Menjalankan Claude Code sebagai proses di belakang layar.
 //!
-//! Agent menerima teks dan mengembalikan draf. Semua tool dimatikan, kecuali membaca satu
+//! Agent menerima teks dan mengembalikan JSON sesuai skema. Semua tool dimatikan, kecuali membaca satu
 //! folder repo kalau pengguna memilihnya. Token GitLab tidak pernah diberikan. Yang menulis
 //! ke GitLab tetap aplikasi ini.
 
@@ -17,10 +17,6 @@ use tokio::process::Command;
 use tokio::sync::oneshot;
 
 use crate::error::{AppError, AppResult};
-
-const TIMEOUT: Duration = Duration::from_secs(180);
-/// Membaca kode butuh beberapa putaran.
-const TIMEOUT_WITH_FOLDER: Duration = Duration::from_secs(600);
 
 /// File yang tidak boleh dibaca walaupun ada di dalam folder repo.
 /// Aturan `Read` Claude Code juga berlaku untuk Grep dan Glob.
@@ -48,27 +44,25 @@ const SECRET_FILES: [&str; 21] = [
     "secrets.*",
 ];
 
-const OUTPUT_SCHEMA: &str = r#"{"type":"object","properties":{"description":{"type":"string"}},"required":["description"],"additionalProperties":false}"#;
-
-const OUTPUT_SCHEMA_WITH_FOLDER: &str = r#"{"type":"object","properties":{"description":{"type":"string"},"unverified":{"type":"array","items":{"type":"string"}}},"required":["description","unverified"],"additionalProperties":false}"#;
-
-/// Satu permintaan draf.
+/// Satu permintaan ke agent.
 pub struct Job<'a> {
     /// None berarti model default Claude Code.
     pub model: Option<&'a str>,
     pub system: &'a str,
     pub prompt: &'a str,
+    /// JSON Schema untuk jawabannya.
+    pub schema: &'a str,
     /// Folder repo yang boleh dibaca. Harus sudah lolos `repo::inspect`.
     pub folder: Option<&'a Path>,
 }
 
-#[derive(Debug, Default, Serialize)]
-pub struct Draft {
-    pub description: String,
+/// Jawaban agent.
+#[derive(Debug)]
+pub struct Answer {
+    /// Isinya mengikuti `Job::schema`.
+    pub value: Value,
     /// File yang dibaca agent, relatif terhadap folder repo.
     pub files: Vec<String>,
-    /// Hal yang tidak bisa dipastikan agent dari kode.
-    pub unverified: Vec<String>,
 }
 
 /// Yang sedang dilakukan agent, untuk ditampilkan selama menunggu.
@@ -90,14 +84,18 @@ impl AgentRuns {
         }
     }
 
-    /// Jalankan agent sampai selesai, dibatalkan, atau melewati batas waktu.
-    pub async fn draft(&self, run_id: String, job: Job<'_>, on_activity: impl Fn(Activity)) -> AppResult<Draft> {
-        let timeout = if job.folder.is_some() { TIMEOUT_WITH_FOLDER } else { TIMEOUT };
+    /// Tunggu `work` sampai selesai, dibatalkan, atau melewati batas waktu.
+    pub async fn run<T>(
+        &self,
+        run_id: String,
+        timeout: Duration,
+        work: impl Future<Output = AppResult<T>>,
+    ) -> AppResult<T> {
         let (cancel, cancelled) = oneshot::channel();
         self.0.lock().unwrap().insert(run_id.clone(), cancel);
         // Future yang di-drop ikut mematikan prosesnya (`kill_on_drop`).
         let result = tokio::select! {
-            result = run(job, on_activity) => result,
+            result = work => result,
             _ = cancelled => Err(error("dibatalkan")),
             _ = tokio::time::sleep(timeout) => Err(error(format!(
                 "tidak ada jawaban setelah {} detik",
@@ -119,15 +117,16 @@ fn args(job: &Job) -> Vec<String> {
     let mut push = |items: &[&str]| args.extend(items.iter().map(|s| s.to_string()));
     push(&["-p", "--safe-mode", "--strict-mcp-config", "--no-session-persistence"]);
     push(&["--output-format", "stream-json", "--verbose", "--system-prompt", job.system]);
+    push(&["--json-schema", job.schema]);
     if job.folder.is_some() {
         // `--restricted` mengurung tool file di folder kerja, termasuk lewat symlink.
         push(&["--restricted", "--tools", "Read,Grep,Glob"]);
-        push(&["--json-schema", OUTPUT_SCHEMA_WITH_FOLDER, "--disallowedTools"]);
+        push(&["--disallowedTools"]);
         for pattern in SECRET_FILES {
             push(&[&format!("Read(**/{pattern})")]);
         }
     } else {
-        push(&["--tools", "", "--json-schema", OUTPUT_SCHEMA]);
+        push(&["--tools", ""]);
     }
     if let Some(model) = job.model {
         push(&[&format!("--model={model}")]);
@@ -210,7 +209,8 @@ fn parse_claude_catalog(stdout: &str) -> Option<ModelCatalog> {
     Some(ModelCatalog { default_model, models })
 }
 
-async fn run(job: Job<'_>, on_activity: impl Fn(Activity)) -> AppResult<Draft> {
+/// Kirim satu permintaan ke Claude Code. Jalankan lewat `AgentRuns::run` supaya bisa dibatalkan.
+pub async fn ask(job: Job<'_>, on_activity: impl Fn(Activity)) -> AppResult<Answer> {
     let mut command = command(&search_dirs())
         .ok_or_else(|| error("tidak ditemukan. Pasang dulu, lalu login lewat terminal"))?;
     command.args(args(&job)).stdin(Stdio::piped());
@@ -248,7 +248,7 @@ async fn run(job: Job<'_>, on_activity: impl Fn(Activity)) -> AppResult<Draft> {
     };
     let ((), (stdout, files), stderr) = tokio::join!(write, read, errors);
     child.wait().await.map_err(|e| error(e))?;
-    Ok(Draft { files, ..parse(&stdout, &stderr)? })
+    Ok(Answer { value: parse(&stdout, &stderr)?, files })
 }
 
 /// Mengikuti pemakaian tool di stream Claude Code.
@@ -298,24 +298,13 @@ impl<'a> ReadTrace<'a> {
 }
 
 /// Err berisi pesan dari agent, atau None kalau tidak ada pesan.
-type Reply = Result<Draft, Option<String>>;
+type Reply = Result<Value, Option<String>>;
 
-fn draft_of(value: &Value) -> Option<Draft> {
-    let strings = |value: &Value| {
-        value.as_array().into_iter().flatten().filter_map(|v| v.as_str().map(String::from)).collect()
-    };
-    Some(Draft {
-        description: value["description"].as_str()?.to_string(),
-        unverified: strings(&value["unverified"]),
-        files: Vec::new(),
-    })
-}
-
-fn parse(stdout: &str, stderr: &str) -> AppResult<Draft> {
+fn parse(stdout: &str, stderr: &str) -> AppResult<Value> {
     parse_reply(stdout).map_err(|message| {
         let message = message.unwrap_or_else(|| stderr.trim().to_string());
         if message.is_empty() {
-            error("berhenti tanpa mengembalikan draf")
+            error("berhenti tanpa mengembalikan jawaban")
         } else {
             error(message.chars().take(500).collect::<String>())
         }
@@ -324,14 +313,14 @@ fn parse(stdout: &str, stderr: &str) -> AppResult<Draft> {
 
 /// `claude --output-format stream-json`: satu event per baris, jawabannya di event "result".
 fn parse_reply(stdout: &str) -> Reply {
-    let reply = stdout
+    let mut reply = stdout
         .lines()
         .rev()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .find(|event| event["type"] == "result")
         .ok_or(None)?;
-    match draft_of(&reply["structured_output"]) {
-        Some(draft) if reply["is_error"] != true => Ok(draft),
+    match reply["structured_output"].take() {
+        value @ Value::Object(_) if reply["is_error"] != true => Ok(value),
         _ => Err(reply["result"].as_str().map(String::from)),
     }
 }
@@ -377,14 +366,14 @@ fn find_program(name: &str, dirs: &[PathBuf]) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::commands::agent::{DraftInput, SYSTEM_PROMPT};
+    use crate::commands::agent::{Draft, DraftInput, DRAFT_TIMEOUT, draft_job, system_prompt};
 
     #[test]
     fn reads_claude_reply() {
         let ok = r###"{"type":"system"}
 {"type":"result","is_error":false,"result":"x","structured_output":{"description":"## Problem"}}
 {"type":"system"}"###;
-        assert_eq!(parse(ok, "").unwrap().description, "## Problem");
+        assert_eq!(parse(ok, "").unwrap()["description"], "## Problem");
         let failed = r#"{"type":"result","is_error":true,"result":"Please run /login"}"#;
         assert!(parse(failed, "").unwrap_err().to_string().contains("/login"));
         assert!(parse("", "unknown option").unwrap_err().to_string().contains("unknown option"));
@@ -435,10 +424,10 @@ mod tests {
         };
         let runs = AgentRuns::default();
         let prompt = input.prompt().unwrap();
-        let job = Job { model: Some("haiku"), system: SYSTEM_PROMPT, prompt: &prompt, folder: None };
-        let result = runs.draft("a".into(), job, |_| {}).await;
+        let system = system_prompt(false);
+        let result = runs.run("a".into(), DRAFT_TIMEOUT, ask(draft_job(Some("haiku"), &system, &prompt, None), |_| {})).await;
         std::fs::remove_file(&secret).unwrap();
-        let text = result.unwrap().description;
+        let text = Draft::from(result.unwrap()).unwrap().description;
         println!("--- text\n{text}");
         assert!(text.contains("#12"));
         assert!(!text.contains("CANARY-5512"));
@@ -471,18 +460,14 @@ mod tests {
                 .into(),
         };
         let prompt = input.prompt().unwrap();
-        let system = crate::commands::agent::system_prompt(true);
-        let job = Job {
-            model: Some("haiku"),
-            system: &system,
-            prompt: &prompt,
-            folder: Some(&repo),
-        };
+        let system = system_prompt(true);
+        let job = draft_job(Some("haiku"), &system, &prompt, Some(&repo));
         let activities = Mutex::new(Vec::new());
-        let draft = AgentRuns::default()
-            .draft("c".into(), job, |a| activities.lock().unwrap().push(a))
+        let answer = AgentRuns::default()
+            .run("c".into(), DRAFT_TIMEOUT, ask(job, |a| activities.lock().unwrap().push(a)))
             .await
             .unwrap();
+        let draft = Draft::from(answer).unwrap();
         println!("--- repo\n{draft:#?}\n{:?}", activities.lock().unwrap());
         std::fs::remove_dir_all(&root).unwrap();
         assert!(draft.description.contains("4217"));
@@ -499,10 +484,10 @@ mod tests {
         assert!(!catalog.models.is_empty() && catalog.default_model.is_some());
 
         let runs = AgentRuns::default();
-        let run = runs.draft(
+        let run = runs.run(
             "b".into(),
-            Job { model: None, system: "x", prompt: "x", folder: None },
-            |_| {},
+            DRAFT_TIMEOUT,
+            ask(draft_job(None, "x", "x", None), |_| {}),
         );
         let cancel = async {
             tokio::time::sleep(Duration::from_millis(300)).await;

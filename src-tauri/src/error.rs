@@ -22,6 +22,9 @@ pub enum AppError {
     #[error("Keychain: {0}")]
     Keychain(#[from] keyring::Error),
 
+    #[error("Ada commit baru di MR ini. Review lagi dulu, supaya komentar tidak menempel di baris yang salah")]
+    OutdatedReview,
+
     /// Pesan sudah memuat nama agent.
     #[error("{0}")]
     Agent(String),

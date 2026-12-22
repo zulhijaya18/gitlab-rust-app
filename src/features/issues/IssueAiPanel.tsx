@@ -3,6 +3,7 @@ import { useAgentModels, useUpdateIssueDescription } from "../../api/queries";
 import type { Issue } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Markdown } from "../../components/Markdown";
+import { ModelSelect } from "../../components/ModelSelect";
 import { useI18n } from "../../i18n";
 import { useModelChoice } from "../../lib/modelChoice";
 import { diffLines } from "../../lib/lineDiff";
@@ -73,21 +74,7 @@ export function IssueAiPanel({ issue, session }: { issue: Issue; session: IssueD
           <div className="ai-row">
             {catalog ? (
               <>
-                <label className="select">
-                  <span>{t("ai.model")}</span>
-                  <select value={model ?? ""} disabled={busy} onChange={(e) => setModel(e.target.value || null)}>
-                    <option value="">
-                      {catalog.defaultModel
-                        ? t("ai.defaultModelNamed", { model: catalog.defaultModel.name })
-                        : t("ai.defaultModel")}
-                    </option>
-                    {catalog.models.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <ModelSelect catalog={catalog} value={model} onChange={setModel} disabled={busy} />
                 <span className="ai-note">{t(folder ? "ai.privacyCode" : "ai.privacy")}</span>
               </>
             ) : (

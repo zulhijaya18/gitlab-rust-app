@@ -5,9 +5,11 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
   AgentActivity,
   AgentDraft,
+  AiReview,
   Approvals,
   Commit,
   DiffFile,
+  DiffLineRef,
   Discussion,
   DraftRequest,
   Issue,
@@ -22,6 +24,7 @@ import type {
   RepoFolder,
   Pipeline,
   User,
+  ReviewRequest,
   SessionIssue,
 } from "./types";
 
@@ -93,6 +96,15 @@ export const api = {
     return invoke<AgentDraft>("draft_issue_description", { ...request, onActivity });
   },
   cancelAgent: (runId: string) => invoke<void>("cancel_agent", { runId }),
+  /** Kirim komentar ke GitLab. Ditolak kalau MR sudah punya commit setelah `sha`. */
+  commentReviewFinding: (projectId: number, iid: number, sha: string, body: string, line: DiffLineRef | null) =>
+    invoke<void>("comment_review_finding", { projectId, iid, sha, body, line }),
+  /** Hanya membaca MR; tidak ada yang dikirim ke GitLab. */
+  reviewMergeRequest: (request: ReviewRequest, handleActivity: (activity: AgentActivity) => void) => {
+    const onActivity = new Channel<AgentActivity>();
+    onActivity.onmessage = handleActivity;
+    return invoke<AiReview>("review_merge_request", { ...request, onActivity });
+  },
   createIssueSession: (sessionId: string, folder: string, issue: SessionIssue) =>
     invoke<void>("create_issue_session", { sessionId, folder, issue }),
   /** false jika sesinya sudah tidak ada. */

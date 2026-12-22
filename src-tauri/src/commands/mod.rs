@@ -8,4 +8,5 @@ pub mod issues;
 pub mod merge_requests;
 pub mod pipelines;
 pub mod projects;
+pub mod review;
 pub mod system;

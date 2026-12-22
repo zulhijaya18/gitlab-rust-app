@@ -1,7 +1,7 @@
 import { BrowserButton } from "../../components/BrowserButton";
 import { RefreshButton } from "../../components/RefreshButton";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   useApproveMergeRequest,
   useMergeMergeRequest,
@@ -15,7 +15,7 @@ import {
   useRefreshMergeRequest,
   useSession,
 } from "../../api/queries";
-import type { Approvals, MergeRequest } from "../../api/types";
+import type { Approvals, Finding, MergeRequest } from "../../api/types";
 import { backLabel, type Navigate, type Route } from "../../app/routes";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/icons/Icon";
@@ -27,10 +27,12 @@ import { relativeTime } from "../../lib/format";
 import { useScreenState } from "../../lib/screenState";
 import { placeThreads } from "./diffLines";
 import { DiffFile } from "./DiffFile";
+import { AiReviewTab } from "./AiReviewTab";
+import { useMrReview } from "./mrReviews";
 import { ReviewSidebar } from "./ReviewSidebar";
 import { ThreadCard } from "./ThreadCard";
 
-type ReviewTab = "overview" | "files" | "commits" | "pipelines";
+type ReviewTab = "overview" | "files" | "ai" | "commits" | "pipelines";
 
 interface Props {
   projectId: number;
@@ -52,6 +54,19 @@ export function MrReviewScreen({ projectId, iid, back = { name: "merge-requests"
   const jobs = usePipelineJobs(projectId, mr.data?.headPipeline?.id ?? null);
   const { refresh, isRefreshing } = useRefreshMergeRequest(projectId, iid, mr.data?.headPipeline?.id ?? null);
   const [tab, setTab] = useScreenState<ReviewTab>(`review.tab:${projectId}:${iid}`, "files");
+  const aiReview = useMrReview(projectId, iid);
+  /** Temuan yang sedang ditunjukkan di diff. */
+  const [shown, setShown] = useState<Finding | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  /** Posisi gulir tab AI review yang dipulihkan saat kembali dari diff. */
+  const returnTo = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (tab !== "ai" || returnTo.current === null) return;
+    scrollRef.current?.scrollTo({ top: returnTo.current });
+    returnTo.current = null;
+  }, [tab]);
+
 
   // Thread sistem (mis. "added 1 commit") tidak ditampilkan.
   const threads = useMemo(
@@ -69,16 +84,36 @@ export function MrReviewScreen({ projectId, iid, back = { name: "merge-requests"
   const tabs = [
     { value: "overview", label: t("review.tab.overview"), count: generalThreads.length || undefined },
     { value: "files", label: t("review.tab.files"), count: diffs.data?.length },
+    { value: "ai", label: t("review.tab.ai"), count: aiReview.result?.findings.length },
     { value: "commits", label: t("review.tab.commits"), count: commits.data?.length },
     { value: "pipelines", label: t("review.tab.pipelines"), count: pipelines.data?.length },
   ] as const;
 
+  function showInDiff(finding: Finding) {
+    returnTo.current = scrollRef.current?.scrollTop ?? 0;
+    setShown(finding);
+    setTab("files");
+  }
+
+  function backToFindings() {
+    setShown(null);
+    setTab("ai");
+  }
+
+  function changeTab(next: ReviewTab) {
+    if (next === tab) return;
+    // Pindah ke tab lain berarti selesai melihat temuan; ke AI review tetap memulihkan posisinya.
+    if (next !== "ai") returnTo.current = null;
+    setShown(null);
+    setTab(next);
+  }
+
   return (
     <div className="review">
       <div className="review-topbar">
-        <button className="review-back anim-hover" onClick={() => navigate(back)}>
+        <button className="review-back anim-hover" onClick={shown ? backToFindings : () => navigate(back)}>
           <Icon name="chevron-left" size={16} />
-          {backLabel(back)}
+          {shown ? t("review.tab.ai") : backLabel(back)}
         </button>
         <span className="mono muted">
           {mr.data ? `${projectUrl?.split("/").slice(3).join("/")} !${iid}` : `!${iid}`}
@@ -89,7 +124,7 @@ export function MrReviewScreen({ projectId, iid, back = { name: "merge-requests"
         </div>
       </div>
 
-      <div className="review-scroll">
+      <div className="review-scroll" ref={scrollRef}>
         {mr.error && <p className="error">{String(mr.error)}</p>}
 
         {mr.data && (
@@ -100,7 +135,7 @@ export function MrReviewScreen({ projectId, iid, back = { name: "merge-requests"
           />
         )}
 
-        <Tabs tabs={tabs} value={tab} onChange={setTab} />
+        <Tabs tabs={tabs} value={tab} onChange={changeTab} />
 
         <div className="review-grid">
           <main className="review-main">
@@ -125,9 +160,25 @@ export function MrReviewScreen({ projectId, iid, back = { name: "merge-requests"
                 {diffs.isPending && <p className="muted">{t("review.loadingDiff")}</p>}
                 {diffs.error && <p className="error">{String(diffs.error)}</p>}
                 {parsed.map((p) => (
-                  <DiffFile key={p.file.newPath} parsed={p} projectId={projectId} iid={iid} projectUrl={projectUrl} />
+                  <DiffFile
+                    key={p.file.newPath}
+                    parsed={p}
+                    projectId={projectId}
+                    iid={iid}
+                    projectUrl={projectUrl}
+                    target={shown?.file === p.file.newPath ? shown.line : undefined}
+                  />
                 ))}
               </>
+            )}
+
+            {tab === "ai" && mr.data && (
+              <AiReviewTab
+                mr={mr.data}
+                projectUrl={projectUrl ?? ""}
+                files={parsed}
+                onShow={showInDiff}
+              />
             )}
 
             {tab === "commits" && (

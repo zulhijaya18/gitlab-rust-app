@@ -30,6 +30,8 @@ export interface MergeRequest {
   hasConflicts: boolean;
   /** mis. "mergeable", "not_approved", "conflict", "ci_must_pass". */
   detailedMergeStatus: string | null;
+  /** Commit terakhir di source branch. */
+  sha: string | null;
 }
 
 /** `approvalsRequired`/`approvalsLeft` hanya ada di GitLab berbayar. */
@@ -177,6 +179,50 @@ export interface DraftInput {
   /** Draf sebelumnya, untuk revisi. */
   draft?: string;
   instruction: string;
+}
+
+export interface Finding {
+  severity: "high" | "medium" | "low";
+  title: string;
+  body: string;
+  file: string;
+  /** Label baris diff, sama dengan `lineKey`: "n12" (file baru) atau "o12" (file lama). Bisa kosong. */
+  line: string;
+}
+
+export interface AiReview {
+  findings: Finding[];
+  /** Commit yang direview. */
+  sha: string | null;
+  /** Claude bisa membaca seluruh kode, bukan hanya diff. */
+  readCode: boolean;
+  files: string[];
+  /** File yang tidak direview: terlalu besar, biner, atau lock file. */
+  skipped: string[];
+  /** MR punya lebih banyak file daripada yang bisa diambil. */
+  truncated: boolean;
+}
+
+/** Baris diff tempat komentar menempel. Baris yang tidak berubah punya kedua nomor. */
+export interface DiffLineRef {
+  oldPath: string;
+  newPath: string;
+  oldLine: number | null;
+  newLine: number | null;
+}
+
+export interface ReviewRequest {
+  runId: string;
+  projectId: number;
+  iid: number;
+  /** null berarti model default Claude Code. */
+  model: string | null;
+  /** Clone lokal project, atau null. */
+  folder: string | null;
+  /** Hal yang ingin diperhatikan pengguna. Boleh kosong. */
+  focus: string;
+  /** Bahasa untuk temuan, mis. "English". */
+  language: string;
 }
 
 /** Issue yang dikirim ke sesi kerja Claude Code. */

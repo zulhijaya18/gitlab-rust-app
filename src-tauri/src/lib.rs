@@ -10,7 +10,7 @@ mod state;
 mod storage;
 mod tray;
 
-use commands::{agent as agent_commands, auth, issues, merge_requests, pipelines, projects, system};
+use commands::{agent as agent_commands, auth, issues, merge_requests, pipelines, projects, review, system};
 use state::AppState;
 use tauri::WindowEvent;
 
@@ -65,6 +65,8 @@ pub fn run() {
             agent_commands::check_repo_folder,
             agent_commands::draft_issue_description,
             agent_commands::cancel_agent,
+            review::review_merge_request,
+            review::comment_review_finding,
             agent_commands::create_issue_session,
             agent_commands::open_issue_session,
             system::memory_usage,

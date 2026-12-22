@@ -43,6 +43,28 @@ pub struct MergeRequest {
     pub has_conflicts: bool,
     /// Alasan MR bisa/tidak bisa di-merge, mis. "mergeable", "not_approved", "conflict".
     pub detailed_merge_status: Option<String>,
+    /// Commit terakhir di source branch.
+    pub sha: Option<String>,
+    /// Commit pembanding diff, dibutuhkan untuk berkomentar di sebuah baris.
+    #[serde(skip_serializing)]
+    pub diff_refs: Option<DiffRefs>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct DiffRefs {
+    pub base_sha: String,
+    pub start_sha: String,
+    pub head_sha: String,
+}
+
+/// Baris diff tempat komentar menempel. Baris yang tidak berubah butuh kedua nomor.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiffLineRef {
+    pub old_path: String,
+    pub new_path: String,
+    pub old_line: Option<u32>,
+    pub new_line: Option<u32>,
 }
 
 /// Status approval MR. `approvals_required`/`approvals_left` hanya ada di GitLab berbayar.

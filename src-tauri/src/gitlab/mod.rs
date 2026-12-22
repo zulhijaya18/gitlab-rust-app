@@ -4,6 +4,6 @@ mod client;
 mod graphql;
 mod models;
 
-pub use client::GitLabClient;
+pub use client::{GitLabClient, MAX_DIFF_FILES};
 pub use graphql::MergeRequestSummary;
 pub use models::*;

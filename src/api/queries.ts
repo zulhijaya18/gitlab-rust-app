@@ -3,6 +3,7 @@
 import { useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSelectedProject } from "../app/project";
 import { clearIssueDrafts } from "../features/issues/issueDrafts";
+import { clearMrReviews } from "../features/merge-requests/mrReviews";
 import { clearScreenState } from "../lib/screenState";
 import { api } from "./invoke";
 import type { IssueScope, MrScope } from "./types";
@@ -59,6 +60,7 @@ export function useLogout() {
       client.setQueryData(queryKeys.session, null);
       clearScreenState();
       clearIssueDrafts();
+      clearMrReviews();
       client.removeQueries({ predicate: (q) => q.queryKey[0] !== queryKeys.session[0] });
     },
   });

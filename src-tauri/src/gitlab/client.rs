@@ -12,6 +12,8 @@ use super::models::*;
 use crate::error::{AppError, AppResult};
 
 const PER_PAGE: u32 = 50;
+/// Batas file diff per MR, supaya MR raksasa tidak memenuhi RAM.
+pub const MAX_DIFF_FILES: usize = 300;
 
 pub struct GitLabClient {
     http: reqwest::Client,
@@ -68,11 +70,22 @@ impl GitLabClient {
             .await
     }
 
+    /// Semua file yang berubah, sampai `MAX_DIFF_FILES`.
     pub async fn merge_request_diffs(&self, project_id: u64, iid: u64) -> AppResult<Vec<DiffFile>> {
-        self.get_json(&format!(
-            "/projects/{project_id}/merge_requests/{iid}/diffs?per_page={PER_PAGE}"
-        ))
-        .await
+        let mut files: Vec<DiffFile> = Vec::new();
+        for page in 1..=MAX_DIFF_FILES / PER_PAGE as usize {
+            let part: Vec<DiffFile> = self
+                .get_json(&format!(
+                    "/projects/{project_id}/merge_requests/{iid}/diffs?per_page={PER_PAGE}&page={page}"
+                ))
+                .await?;
+            let is_last = part.len() < PER_PAGE as usize;
+            files.extend(part);
+            if is_last {
+                break;
+            }
+        }
+        Ok(files)
     }
 
     pub async fn merge_request_discussions(
@@ -111,6 +124,38 @@ impl GitLabClient {
         self.send(Method::PUT, &format!("/projects/{project_id}/merge_requests/{iid}/merge"))
             .await
             .map(drop)
+    }
+
+    /// Buat thread baru: di sebuah baris diff, atau thread umum kalau `line` kosong.
+    pub async fn create_discussion(
+        &self,
+        project_id: u64,
+        iid: u64,
+        body: &str,
+        line: Option<(&DiffRefs, &DiffLineRef)>,
+    ) -> AppResult<()> {
+        let mut payload = serde_json::json!({ "body": body });
+        if let Some((refs, line)) = line {
+            let mut position = serde_json::json!({
+                "position_type": "text",
+                "base_sha": refs.base_sha,
+                "start_sha": refs.start_sha,
+                "head_sha": refs.head_sha,
+                "old_path": line.old_path,
+                "new_path": line.new_path,
+            });
+            if let Some(number) = line.old_line {
+                position["old_line"] = number.into();
+            }
+            if let Some(number) = line.new_line {
+                position["new_line"] = number.into();
+            }
+            payload["position"] = position;
+        }
+        let request = self
+            .request(Method::POST, &format!("/projects/{project_id}/merge_requests/{iid}/discussions"))
+            .json(&payload);
+        self.execute(request).await.map(drop)
     }
 
     pub async fn reply_to_discussion(
