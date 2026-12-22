@@ -2,6 +2,7 @@
 
 import { useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSelectedProject } from "../app/project";
+import { clearIssueDrafts } from "../features/issues/issueDrafts";
 import { clearScreenState } from "../lib/screenState";
 import { api } from "./invoke";
 import type { IssueScope, MrScope } from "./types";
@@ -23,6 +24,8 @@ export const queryKeys = {
   // Berawalan "issues" supaya ikut dimuat ulang saat status issue dipindah.
   issue: (projectPath: string, iid: number) => ["issues", "detail", projectPath, iid] as const,
   issueRelatedMrs: (projectId: number, iid: number) => ["issue", projectId, iid, "mrs"] as const,
+  agentModels: ["agent-models"] as const,
+  repoFolder: (path: string, projectPath: string) => ["repo-folder", path, projectPath] as const,
   memory: ["memory"] as const,
 };
 
@@ -55,6 +58,7 @@ export function useLogout() {
       // useSession tetap memegang query lama, jadi layar tidak berubah.
       client.setQueryData(queryKeys.session, null);
       clearScreenState();
+      clearIssueDrafts();
       client.removeQueries({ predicate: (q) => q.queryKey[0] !== queryKeys.session[0] });
     },
   });
@@ -263,6 +267,17 @@ export function useMoveIssue(projectId: number, iid: number) {
   });
 }
 
+/** Simpan deskripsi baru. Hasilnya isi terbaru di GitLab jika terjadi konflik. */
+export function useUpdateIssueDescription(projectId: number, iid: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ base, description }: { base: string; description: string }) =>
+      api.updateIssueDescription(projectId, iid, base, description),
+    // Tunggu daftar dimuat ulang supaya deskripsi lama tidak sempat tampil.
+    onSuccess: () => client.invalidateQueries({ queryKey: ["issues"] }),
+  });
+}
+
 // ---- projects -------------------------------------------------------------
 
 /** Project berbintang. Bintang diatur di GitLab, jadi cukup dimuat ulang tiap 5 menit. */
@@ -272,6 +287,25 @@ export function useProjects() {
     queryFn: api.listProjects,
     staleTime: 5 * 60_000,
     refetchInterval: 5 * 60_000,
+  });
+}
+
+// ---- agent ----------------------------------------------------------------
+
+/** Model Claude Code. Dibaca ulang tiap 5 menit kalau panelnya dibuka lagi. */
+export function useAgentModels() {
+  return useQuery({ queryKey: queryKeys.agentModels, queryFn: api.listAgentModels, staleTime: 5 * 60_000 });
+}
+
+/** Keadaan folder clone sekarang. Branch bisa berganti di luar app, jadi selalu dibaca ulang. */
+export function useRepoFolder(path: string | undefined, projectPath: string) {
+  return useQuery({
+    queryKey: queryKeys.repoFolder(path ?? "", projectPath),
+    queryFn: () => api.checkRepoFolder(path ?? "", projectPath),
+    enabled: path !== undefined,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    retry: false,
   });
 }
 

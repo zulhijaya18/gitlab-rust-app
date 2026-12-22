@@ -1,11 +1,14 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { BrowserButton } from "../../components/BrowserButton";
 import { useIssueRelatedMergeRequests, useMoveIssue, useSession } from "../../api/queries";
 import type { Issue } from "../../api/types";
 import type { Navigate, Route } from "../../app/routes";
 import { Button } from "../../components/Button";
+import { Icon } from "../../components/icons/Icon";
 import { LabelChip } from "../../components/LabelChip";
 import { Markdown } from "../../components/Markdown";
 import { formatDate, formatDateTime, formatShortDate, relativeTime } from "../../lib/format";
+import { IssueAiPanel } from "./IssueAiPanel";
+import { openIssueDraft, useIssueDraft } from "./issueDrafts";
 import { isDueSoon, movesFor, projectOf, projectUrl, splitChecklist } from "./issueText";
 import { useI18n } from "../../i18n";
 
@@ -22,9 +25,11 @@ export function IssueDetailPanel({ issue, back, navigate }: Props) {
   const relatedMrs = useIssueRelatedMergeRequests(issue.projectId, issue.iid);
   const move = useMoveIssue(issue.projectId, issue.iid);
   const moves = movesFor(issue);
+  const ai = useIssueDraft(issue.id);
 
   const { body, items } = splitChecklist(issue.description);
   const doneCount = items.filter((i) => i.done).length;
+  const hasDraft = ai != null && ai.draft !== null;
   const isOpen = issue.state === "opened";
 
   const assignee =
@@ -45,7 +50,13 @@ export function IssueDetailPanel({ issue, back, navigate }: Props) {
           ))}
         </div>
         <div className="detail-top-actions">
-          <Button onClick={() => openUrl(issue.webUrl)}>{t("common.openInBrowser")}</Button>
+          {!ai && (
+            <Button className="btn-with-icon anim-hover" onClick={() => openIssueDraft(issue)}>
+              <Icon name="sparkles" size={14} />
+              {t("ai.open")}
+            </Button>
+          )}
+          <BrowserButton url={issue.webUrl} />
           {moves.map((m) => (
             <Button
               key={m.key}
@@ -106,13 +117,16 @@ export function IssueDetailPanel({ issue, back, navigate }: Props) {
         </div>
       </dl>
 
-      {body && (
+      {ai && <IssueAiPanel issue={issue} session={ai} />}
+
+      {/* Draf sudah memuat isi lengkap, jadi deskripsi lama tidak ditampilkan dua kali. */}
+      {!hasDraft && body && (
         <div className="detail-body">
           <Markdown text={body} baseUrl={projectUrl(issue)} />
         </div>
       )}
 
-      {items.length > 0 && (
+      {!hasDraft && items.length > 0 && (
         <section className="checklist">
           <h4 className="section-label">
             {t("issues.checklist", { done: doneCount, total: items.length })}

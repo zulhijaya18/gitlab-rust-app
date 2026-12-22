@@ -1,4 +1,4 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { BrowserButton } from "../../components/BrowserButton";
 import { useApproveMergeRequest, usePipelineJobs, useSession } from "../../api/queries";
 import type { MrSummary } from "../../api/types";
 import { Button } from "../../components/Button";
@@ -36,7 +36,7 @@ export function MrPreviewPanel({ mr, onReview }: Props) {
           <span className="muted">{mr.projectPath}</span> {mr.sourceBranch} → {mr.targetBranch}
         </span>
         <div className="detail-top-actions">
-          <Button onClick={() => openUrl(mr.webUrl)}>{t("common.openInBrowser")}</Button>
+          <BrowserButton url={mr.webUrl} />
           <Button onClick={() => approve.mutate()} disabled={approve.isPending || approvedByMe || mr.state !== "opened"}>
             {approvedByMe ? t("common.approved") : approve.isPending ? t("common.approving") : t("common.approve")}
           </Button>

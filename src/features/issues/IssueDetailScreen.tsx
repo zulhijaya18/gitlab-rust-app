@@ -1,6 +1,6 @@
+import { RefreshButton } from "../../components/RefreshButton";
 import { useIssue } from "../../api/queries";
 import { backLabel, type Navigate, type Route } from "../../app/routes";
-import { Button } from "../../components/Button";
 import { Icon } from "../../components/icons/Icon";
 import { useI18n } from "../../i18n";
 import { IssueDetailPanel } from "./IssueDetailPanel";
@@ -26,9 +26,7 @@ export function IssueDetailScreen({ route, navigate }: Props) {
           {route.projectPath} #{route.iid}
         </span>
         <div className="review-topbar-actions">
-          <Button onClick={() => issue.refetch()} disabled={issue.isFetching}>
-            {t("common.refresh")}
-          </Button>
+          <RefreshButton onClick={() => issue.refetch()} disabled={issue.isFetching} />
         </div>
       </div>
 

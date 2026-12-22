@@ -2,6 +2,7 @@
 //!
 //! Satu file per fitur. Daftarkan command baru di `lib.rs`.
 
+pub mod agent;
 pub mod auth;
 pub mod issues;
 pub mod merge_requests;

@@ -22,6 +22,13 @@ pub enum AppError {
     #[error("Keychain: {0}")]
     Keychain(#[from] keyring::Error),
 
+    /// Pesan sudah memuat nama agent.
+    #[error("{0}")]
+    Agent(String),
+
+    #[error("Folder project: {0}")]
+    Folder(String),
+
     #[error("Data sesi rusak: {0}")]
     Json(#[from] serde_json::Error),
 }

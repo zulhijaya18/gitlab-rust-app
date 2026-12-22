@@ -1,13 +1,15 @@
 //! Titik masuk Tauri: daftar modul, state, plugin, dan command.
 
+mod agent;
 mod commands;
 mod error;
 mod gitlab;
+mod repo;
 mod state;
 mod storage;
 mod tray;
 
-use commands::{auth, issues, merge_requests, pipelines, projects, system};
+use commands::{agent as agent_commands, auth, issues, merge_requests, pipelines, projects, system};
 use state::AppState;
 use tauri::WindowEvent;
 
@@ -16,6 +18,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
+        .manage(agent::AgentRuns::default())
         .setup(|app| {
             tray::init(app.handle())?;
             Ok(())
@@ -55,6 +58,12 @@ pub fn run() {
             issues::add_issue_comment,
             issues::close_issue,
             issues::move_issue,
+            issues::update_issue_description,
+            agent_commands::list_agent_models,
+            agent_commands::pick_repo_folder,
+            agent_commands::check_repo_folder,
+            agent_commands::draft_issue_description,
+            agent_commands::cancel_agent,
             system::memory_usage,
             system::open_in_main,
             system::quit_app,

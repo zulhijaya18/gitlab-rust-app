@@ -1,20 +1,25 @@
 // Pembungkus tipis untuk invoke(): satu fungsi bertipe per command Rust.
 // Nama command sama dengan fungsi di `src-tauri/src/commands/`.
 
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import type {
+  AgentActivity,
+  AgentDraft,
   Approvals,
   Commit,
   DiffFile,
   Discussion,
+  DraftRequest,
   Issue,
   IssueScope,
   Job,
   MemoryUsage,
   MergeRequest,
+  ModelCatalog,
   MrScope,
   MrSummary,
   Project,
+  RepoFolder,
   Pipeline,
   User,
 } from "./types";
@@ -69,6 +74,24 @@ export const api = {
   closeIssue: (projectId: number, iid: number) => invoke<void>("close_issue", { projectId, iid }),
   moveIssue: (projectId: number, iid: number, add: string[], remove: string[], close: boolean) =>
     invoke<void>("move_issue", { projectId, iid, add, remove, close }),
+
+  /** null jika tersimpan; isi terbaru jika sudah diubah orang lain (tidak disimpan). */
+  updateIssueDescription: (projectId: number, iid: number, base: string, description: string) =>
+    invoke<string | null>("update_issue_description", { projectId, iid, base, description }),
+
+  // agent
+  /** null jika Claude Code tidak terpasang. */
+  listAgentModels: () => invoke<ModelCatalog | null>("list_agent_models"),
+  /** null jika pemilih folder dibatalkan. */
+  pickRepoFolder: (projectPath: string) => invoke<RepoFolder | null>("pick_repo_folder", { projectPath }),
+  checkRepoFolder: (path: string, projectPath: string) =>
+    invoke<RepoFolder>("check_repo_folder", { path, projectPath }),
+  draftIssueDescription: (request: DraftRequest, handleActivity: (activity: AgentActivity) => void) => {
+    const onActivity = new Channel<AgentActivity>();
+    onActivity.onmessage = handleActivity;
+    return invoke<AgentDraft>("draft_issue_description", { ...request, onActivity });
+  },
+  cancelAgent: (runId: string) => invoke<void>("cancel_agent", { runId }),
 
   // system
   memoryUsage: () => invoke<MemoryUsage>("memory_usage"),

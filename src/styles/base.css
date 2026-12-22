@@ -428,6 +428,8 @@ code { font-family: var(--font-mono); color: var(--text); }
 .detail-path { min-width: 0; margin: 0; align-items: center; overflow-wrap: anywhere; }
 .detail-top-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .detail-top-actions .btn { height: 30px; font-weight: 600; }
+.btn-icon { display: inline-grid; place-items: center; min-width: 30px; min-height: 30px; padding: 0 var(--space-2); }
+.btn-with-icon { display: inline-flex; align-items: center; gap: 6px; }
 .detail-facts {
   display: flex;
   flex-wrap: wrap;
@@ -482,6 +484,44 @@ code { font-family: var(--font-mono); color: var(--text); }
   resize: vertical;
 }
 .comment-box-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+/* ---- Edit deskripsi dengan AI ------------------------------------------- */
+
+.ai-panel { margin: var(--space-3) 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); }
+.ai-row + .ai-row,
+.ai-panel p + .ai-row,
+.ai-content + .ai-row,
+.ai-content { border-top: 1px solid var(--border); }
+.ai-row .btn { font-size: 13px; }
+.ai-row input { flex: 1; min-width: 200px; padding: var(--space-1) var(--space-2); }
+.ai-spacer { flex: 1; }
+.ai-note { font-size: 12px; color: var(--muted); }
+.ai-panel .error, .ai-warning { margin: 0; padding: var(--space-2); border-top: 1px solid var(--border); font-size: 13px; overflow-wrap: anywhere; }
+.ai-warning { color: var(--warning); }
+.ai-activity { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-sources { padding: var(--space-2); border-top: 1px solid var(--border); font-size: 12px; overflow-wrap: anywhere; }
+.ai-sources summary { cursor: pointer; color: var(--muted); }
+.ai-sources ul { margin: var(--space-1) 0 0; padding-left: 20px; }
+.ai-sources + .ai-row { border-top: 1px solid var(--border); }
+.ai-warning-title { color: var(--warning); font-weight: 600; }
+.ai-view[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.ai-preview { padding: var(--space-3); }
+.ai-diff { padding: var(--space-1) 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; }
+.ai-diff-line { display: grid; grid-template-columns: 24px minmax(0, 1fr); }
+.ai-diff-line > :first-child { text-align: center; }
+.ai-diff-line > :last-child { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.6em; }
+.ai-editor {
+  display: block;
+  width: 100%;
+  min-height: 260px;
+  padding: var(--space-3);
+  border: 0;
+  background: var(--panel);
+  color: var(--text);
+  font: 12px/1.6 var(--font-mono);
+  resize: vertical;
+}
 
 /* ---- Markdown (deskripsi issue, komentar) ------------------------------- */
 
@@ -591,7 +631,7 @@ code { font-family: var(--font-mono); color: var(--text); }
   z-index: 20;
   top: calc(100% + 4px);
   left: 0;
-  width: 300px;
+  width: 340px;
   display: flex;
   flex-direction: column;
   background: var(--panel);
@@ -615,6 +655,14 @@ code { font-family: var(--font-mono); color: var(--text); }
 .project-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; }
 .project-option-text > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .project-option-path { font-size: 11px; color: var(--muted); }
+.project-folder { display: flex; align-items: baseline; gap: var(--space-2); }
+.project-folder .link { flex: none; padding: 0; font-size: 11px; }
+/* Status folder kode di sidebar. */
+.folder-status { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
+.folder-status .icon { margin-right: 3px; vertical-align: -2px; }
+.folder-status-ok { color: var(--success); }
+.folder-status-warning { color: var(--warning); }
+.folder-status-error { color: var(--danger); }
 .project-empty { margin: 0; padding: var(--space-2) var(--space-3); font-size: 12px; color: var(--muted); }
 .project-footer {
   display: flex;

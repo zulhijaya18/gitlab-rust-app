@@ -1,3 +1,4 @@
+import { RefreshButton } from "../../components/RefreshButton";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useMemo } from "react";
 import { ISSUES_REFRESH_MS, useIssues } from "../../api/queries";
@@ -64,9 +65,7 @@ export function IssueListScreen({ navigate }: { navigate: Navigate }) {
         }
         actions={
           <>
-            <Button onClick={() => current.refetch()} disabled={current.isFetching}>
-              {t("common.refresh")}
-            </Button>
+            <RefreshButton onClick={() => current.refetch()} disabled={current.isFetching} />
             <Button
               variant="primary"
               disabled={!project && !selected}

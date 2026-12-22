@@ -105,3 +105,22 @@ pub async fn move_issue(
         .update_issue_labels(project_id, iid, &resolved, &remove, close)
         .await
 }
+
+/// Simpan deskripsi hanya jika di GitLab masih sama dengan `base`, yaitu isi saat draf dibuat.
+/// Kalau sudah diubah orang lain, tidak menyimpan dan mengembalikan isi terbarunya.
+#[tauri::command]
+pub async fn update_issue_description(
+    state: State<'_, AppState>,
+    project_id: u64,
+    iid: u64,
+    base: String,
+    description: String,
+) -> AppResult<Option<String>> {
+    let session = state.session().await?;
+    let latest = session.client.issue_description(project_id, iid).await?;
+    if latest != base {
+        return Ok(Some(latest));
+    }
+    session.client.update_issue_description(project_id, iid, &description).await?;
+    Ok(None)
+}

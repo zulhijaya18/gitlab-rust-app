@@ -1,3 +1,5 @@
+import { BrowserButton } from "../../components/BrowserButton";
+import { RefreshButton } from "../../components/RefreshButton";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -82,10 +84,8 @@ export function MrReviewScreen({ projectId, iid, back = { name: "merge-requests"
           {mr.data ? `${projectUrl?.split("/").slice(3).join("/")} !${iid}` : `!${iid}`}
         </span>
         <div className="review-topbar-actions">
-          <Button onClick={refresh} disabled={isRefreshing}>
-            {t("common.refresh")}
-          </Button>
-          {mr.data && <Button onClick={() => openUrl(mr.data.webUrl)}>{t("common.openInBrowser")}</Button>}
+          <RefreshButton onClick={refresh} disabled={isRefreshing} />
+          {mr.data && <BrowserButton url={mr.data.webUrl} />}
         </div>
       </div>
 

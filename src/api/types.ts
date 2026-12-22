@@ -138,6 +138,56 @@ export interface Job {
   webUrl: string;
 }
 
+export interface AgentModel {
+  id: string;
+  name: string;
+}
+
+/** Model Claude Code yang terpasang di komputer ini. */
+export interface ModelCatalog {
+  /** Dipakai kalau pengguna tidak memilih model. null jika tidak diketahui. */
+  defaultModel: AgentModel | null;
+  models: AgentModel[];
+}
+
+/** Folder clone lokal yang sudah diperiksa. */
+export interface RepoFolder {
+  path: string;
+  /** Kosong kalau HEAD tidak berada di branch. */
+  branch: string;
+  matchesProject: boolean;
+}
+
+/** Yang sedang dilakukan agent: membaca file atau mencari pola. */
+export type AgentActivity = { read: string } | { search: string };
+
+export interface AgentDraft {
+  description: string;
+  /** File yang dibaca, relatif terhadap folder repo. */
+  files: string[];
+  /** Hal yang tidak bisa dipastikan dari kode. */
+  unverified: string[];
+}
+
+/** Bahan yang dikirim ke Claude Code untuk membuat draf deskripsi. */
+export interface DraftInput {
+  title: string;
+  labels: string[];
+  description: string;
+  /** Draf sebelumnya, untuk revisi. */
+  draft?: string;
+  instruction: string;
+}
+
+export interface DraftRequest {
+  runId: string;
+  /** null berarti model default Claude Code. */
+  model: string | null;
+  input: DraftInput;
+  /** Folder yang boleh dibaca agent, atau null. */
+  folder: string | null;
+}
+
 export interface Issue {
   id: number;
   iid: number;

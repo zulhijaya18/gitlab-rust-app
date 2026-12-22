@@ -3,8 +3,10 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useProjects } from "../api/queries";
 import type { Project } from "../api/types";
 import { useSelectedProject } from "../app/project";
+import { FolderStatus } from "./FolderStatus";
 import { Icon } from "./icons/Icon";
 import { useI18n } from "../i18n";
+import { saveFolder, usePickFolder, useSavedFolders } from "../lib/repoFolder";
 
 interface Props {
   /** Origin instance GitLab, mis. "https://gitlab.com". */
@@ -14,6 +16,7 @@ interface Props {
 /**
  * Dropdown project di sidebar. Isinya project berbintang di GitLab.
  * Memilih project menyaring daftar MR dan Issues ke project itu.
+ * Tiap project bisa punya folder clone lokal yang boleh dibaca agent AI.
  */
 export function ProjectSwitcher({ gitlabUrl }: Props) {
   const { project, setProject } = useSelectedProject();
@@ -22,6 +25,8 @@ export function ProjectSwitcher({ gitlabUrl }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
+  const folders = useSavedFolders();
+  const { pick, error: folderError } = usePickFolder();
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Baris pertama (null) adalah "All projects".
@@ -80,6 +85,7 @@ export function ProjectSwitcher({ gitlabUrl }: Props) {
         <span className="project-trigger-text">
           <span className="project-trigger-name">{project?.name ?? t("project.all")}</span>
           <span className="project-trigger-path">{project?.pathWithNamespace ?? t("project.allHint")}</span>
+          {project && <FolderStatus projectUrl={project.webUrl} projectPath={project.pathWithNamespace} />}
         </span>
         <Icon name="chevrons-up-down" size={16} />
       </button>
@@ -99,6 +105,7 @@ export function ProjectSwitcher({ gitlabUrl }: Props) {
 
           <ul className="project-options" role="listbox">
             {options.map((option, i) => {
+              const folder = option && folders[option.webUrl];
               const selected = (option?.id ?? null) === (project?.id ?? null);
               return (
                 <li
@@ -113,6 +120,24 @@ export function ProjectSwitcher({ gitlabUrl }: Props) {
                   <span className="project-option-text">
                     <span>{option?.name ?? t("project.all")}</span>
                     {option && <span className="project-option-path">{option.pathWithNamespace}</span>}
+                    {option && (
+                      // Tombol folder tidak ikut memilih project.
+                      <span
+                        className="project-folder"
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.key === "Enter" && e.stopPropagation()}
+                      >
+                        <FolderStatus projectUrl={option.webUrl} projectPath={option.pathWithNamespace} />
+                        <button className="link" onClick={() => pick(option.webUrl, option.pathWithNamespace)}>
+                          {t(folder ? "folder.change" : "folder.attach")}
+                        </button>
+                        {folder && (
+                          <button className="link" onClick={() => saveFolder(option.webUrl, null)}>
+                            {t("folder.remove")}
+                          </button>
+                        )}
+                      </span>
+                    )}
                   </span>
                   {selected && <Icon name="check" size={14} />}
                 </li>
@@ -126,6 +151,8 @@ export function ProjectSwitcher({ gitlabUrl }: Props) {
           {query && options.length === 0 && projects.data?.length !== 0 && (
             <p className="project-empty">{t("project.noMatch", { query })}</p>
           )}
+
+          {folderError && <p className="project-empty error">{folderError}</p>}
 
           <div className="project-footer">
             <button className="link" onClick={() => openUrl(`${gitlabUrl}/dashboard/projects/starred`)}>

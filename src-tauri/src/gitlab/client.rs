@@ -262,6 +262,21 @@ impl GitLabClient {
         .map(drop)
     }
 
+    /// Deskripsi terbaru di GitLab. Kosong dan tidak ada dianggap sama.
+    pub async fn issue_description(&self, project_id: u64, iid: u64) -> AppResult<String> {
+        let issue: serde_json::Value = self
+            .get_json(&format!("/projects/{project_id}/issues/{iid}"))
+            .await?;
+        Ok(issue["description"].as_str().unwrap_or_default().to_string())
+    }
+
+    pub async fn update_issue_description(&self, project_id: u64, iid: u64, description: &str) -> AppResult<()> {
+        let request = self
+            .request(Method::PUT, &format!("/projects/{project_id}/issues/{iid}"))
+            .json(&serde_json::json!({ "description": description }));
+        self.execute(request).await.map(drop)
+    }
+
     /// Nama label di project dengan huruf besar/kecil persis seperti di GitLab.
     /// Menambah label lewat API dengan nama yang salah huruf akan membuat label baru,
     /// jadi nama dicari dulu (termasuk label milik group induk).
