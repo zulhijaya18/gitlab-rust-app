@@ -22,6 +22,7 @@ import type {
   RepoFolder,
   Pipeline,
   User,
+  SessionIssue,
 } from "./types";
 
 export const api = {
@@ -92,6 +93,10 @@ export const api = {
     return invoke<AgentDraft>("draft_issue_description", { ...request, onActivity });
   },
   cancelAgent: (runId: string) => invoke<void>("cancel_agent", { runId }),
+  createIssueSession: (sessionId: string, folder: string, issue: SessionIssue) =>
+    invoke<void>("create_issue_session", { sessionId, folder, issue }),
+  /** false jika sesinya sudah tidak ada. */
+  openIssueSession: (sessionId: string) => invoke<boolean>("open_issue_session", { sessionId }),
 
   // system
   memoryUsage: () => invoke<MemoryUsage>("memory_usage"),

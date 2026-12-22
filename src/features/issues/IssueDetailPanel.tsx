@@ -8,6 +8,7 @@ import { LabelChip } from "../../components/LabelChip";
 import { Markdown } from "../../components/Markdown";
 import { formatDate, formatDateTime, formatShortDate, relativeTime } from "../../lib/format";
 import { IssueAiPanel } from "./IssueAiPanel";
+import { ClaudeCodeButton, ClaudeCodeNotice } from "./IssueClaudeCode";
 import { openIssueDraft, useIssueDraft } from "./issueDrafts";
 import { isDueSoon, movesFor, projectOf, projectUrl, splitChecklist } from "./issueText";
 import { useI18n } from "../../i18n";
@@ -56,6 +57,7 @@ export function IssueDetailPanel({ issue, back, navigate }: Props) {
               {t("ai.open")}
             </Button>
           )}
+          <ClaudeCodeButton issue={issue} />
           <BrowserButton url={issue.webUrl} />
           {moves.map((m) => (
             <Button
@@ -71,6 +73,7 @@ export function IssueDetailPanel({ issue, back, navigate }: Props) {
       </div>
 
       {move.error && <p className="error">{String(move.error)}</p>}
+      <ClaudeCodeNotice issue={issue} />
 
       <dl className="detail-facts">
         <div>

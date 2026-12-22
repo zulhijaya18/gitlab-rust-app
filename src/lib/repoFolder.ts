@@ -52,7 +52,7 @@ export function usePickFolder() {
   const [error, setError] = useState<string | null>(null);
 
   /** Mengembalikan folder terpilih, atau null kalau dibatalkan atau ditolak. */
-  async function pick(projectUrl: string, projectPath: string) {
+  async function pick(projectUrl: string, projectPath: string, onError: (error: string) => void = setError) {
     setError(null);
     try {
       const picked = await api.pickRepoFolder(projectPath);
@@ -61,7 +61,7 @@ export function usePickFolder() {
       saveFolder(projectUrl, { path: picked.path });
       return picked;
     } catch (e) {
-      setError(String(e));
+      onError(String(e));
       return null;
     }
   }

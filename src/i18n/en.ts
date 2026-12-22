@@ -192,6 +192,14 @@ export const en = {
   "issues.linkedMr": "Linked MR",
 
   // edit deskripsi dengan AI
+  "session.open": "Claude Code",
+  "session.hintContinue": "Continues this issue's session in Claude Desktop.",
+  "session.creating": "Preparing…",
+  "session.opening": "Opening…",
+  "session.hint": "Opens this issue's own session in Claude Desktop. The title, labels and description are sent to Claude.",
+  "session.hintFolder": "Choose the project folder first, then a session for this issue opens in Claude Desktop.",
+  "session.missing": "This issue's Claude Code session no longer exists.",
+  "session.restart": "Start a new session",
   "ai.open": "Edit with AI",
   "ai.placeholder": "Describe what to change",
   "ai.revise": "Describe how to revise the draft",

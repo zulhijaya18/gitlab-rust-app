@@ -4,6 +4,7 @@
   --bg: #0e1116;
   --panel: #151a22;
   --panel-alt: #1b212b;
+  --field: #232b37;
   --border: #262e3a;
   --text: #e8ecf2;
   --muted: #9aa6b8;
@@ -30,6 +31,7 @@
   --bg: #f6f7f9;
   --panel: #ffffff;
   --panel-alt: #eef1f6;
+  --field: #ffffff;
   --border: #dde2ea;
   --text: #14181f;
   --muted: #5b6779;
@@ -45,6 +47,7 @@
     --bg: #f6f7f9;
     --panel: #ffffff;
     --panel-alt: #eef1f6;
+    --field: #ffffff;
     --border: #dde2ea;
     --text: #14181f;
     --muted: #5b6779;

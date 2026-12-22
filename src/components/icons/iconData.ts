@@ -15,6 +15,7 @@ export const ICONS = {
   "chevron-left": "<path class=\"e1\" pathLength=\"1\" d=\"m15 18-6-6 6-6\"/>",
   "sparkles": "<path class=\"e1\" pathLength=\"1\" d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path class=\"e2\" pathLength=\"1\" d=\"M20 2v4\"/><path class=\"e3\" pathLength=\"1\" d=\"M22 4h-4\"/><circle class=\"e4\" pathLength=\"1\" cx=\"4\" cy=\"20\" r=\"2\"/>",
   "external-link": "<path class=\"e1\" pathLength=\"1\" d=\"M15 3h6v6\"/><path class=\"e2\" pathLength=\"1\" d=\"M10 14 21 3\"/><path class=\"e3\" pathLength=\"1\" d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>",
+  "terminal": "<path class=\"e1\" pathLength=\"1\" d=\"M12 19h8\"/><path class=\"e2\" pathLength=\"1\" d=\"m4 17 6-6-6-6\"/>",
 } as const;
 
 export type IconName = keyof typeof ICONS;

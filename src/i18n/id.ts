@@ -193,6 +193,14 @@ export const id: Record<MessageKey, Message> = {
   "issues.linkedMr": "MR terkait",
 
   // edit deskripsi dengan AI
+  "session.open": "Claude Code",
+  "session.hintContinue": "Melanjutkan sesi issue ini di Claude Desktop.",
+  "session.creating": "Menyiapkan…",
+  "session.opening": "Membuka…",
+  "session.hint": "Membuka sesi khusus issue ini di Claude Desktop. Judul, label, dan deskripsi dikirim ke Claude.",
+  "session.hintFolder": "Pilih folder project dulu, lalu sesi untuk issue ini terbuka di Claude Desktop.",
+  "session.missing": "Sesi Claude Code untuk issue ini sudah tidak ada.",
+  "session.restart": "Mulai sesi baru",
   "ai.open": "Edit dengan AI",
   "ai.placeholder": "Tulis apa yang perlu diubah",
   "ai.revise": "Tulis revisi untuk draf ini",

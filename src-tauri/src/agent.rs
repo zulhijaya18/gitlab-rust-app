@@ -109,7 +109,7 @@ impl AgentRuns {
     }
 }
 
-fn error(message: impl std::fmt::Display) -> AppError {
+pub(crate) fn error(message: impl std::fmt::Display) -> AppError {
     AppError::Agent(format!("Claude Code: {message}"))
 }
 
@@ -337,7 +337,7 @@ fn parse_reply(stdout: &str) -> Reply {
 }
 
 /// Perintah `claude` siap pakai, atau None kalau tidak terpasang.
-fn command(dirs: &[PathBuf]) -> Option<Command> {
+pub(crate) fn command(dirs: &[PathBuf]) -> Option<Command> {
     let mut command = Command::new(find_program("claude", dirs)?);
     command
         .current_dir(std::env::temp_dir())
@@ -353,7 +353,7 @@ fn command(dirs: &[PathBuf]) -> Option<Command> {
 
 /// PATH proses ini ditambah lokasi instalasi umum. App yang dibuka dari Finder
 /// tidak mewarisi PATH dari terminal.
-fn search_dirs() -> Vec<PathBuf> {
+pub(crate) fn search_dirs() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
         .map(|path| std::env::split_paths(&path).collect())
         .unwrap_or_default();

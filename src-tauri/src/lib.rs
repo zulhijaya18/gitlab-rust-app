@@ -5,6 +5,7 @@ mod commands;
 mod error;
 mod gitlab;
 mod repo;
+mod session;
 mod state;
 mod storage;
 mod tray;
@@ -64,6 +65,8 @@ pub fn run() {
             agent_commands::check_repo_folder,
             agent_commands::draft_issue_description,
             agent_commands::cancel_agent,
+            agent_commands::create_issue_session,
+            agent_commands::open_issue_session,
             system::memory_usage,
             system::open_in_main,
             system::quit_app,

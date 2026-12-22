@@ -179,6 +179,16 @@ export interface DraftInput {
   instruction: string;
 }
 
+/** Issue yang dikirim ke sesi kerja Claude Code. */
+export interface SessionIssue {
+  /** mis. "platform/web-app#12" */
+  reference: string;
+  title: string;
+  url: string;
+  labels: string[];
+  description: string;
+}
+
 export interface DraftRequest {
   runId: string;
   /** null berarti model default Claude Code. */
