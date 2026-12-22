@@ -10,10 +10,11 @@ import {
   useMergeRequestDiscussions,
   useMergeRequestPipelines,
   usePipelineJobs,
+  useRefreshMergeRequest,
   useSession,
 } from "../../api/queries";
 import type { Approvals, MergeRequest } from "../../api/types";
-import type { Navigate } from "../../app/routes";
+import { backLabel, type Navigate, type Route } from "../../app/routes";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/icons/Icon";
 import { Markdown } from "../../components/Markdown";
@@ -33,11 +34,11 @@ interface Props {
   projectId: number;
   iid: number;
   /** Layar asal, supaya tombol kembali pulang ke sana. */
-  from?: "issues";
+  back?: Route;
   navigate: Navigate;
 }
 
-export function MrReviewScreen({ projectId, iid, from, navigate }: Props) {
+export function MrReviewScreen({ projectId, iid, back = { name: "merge-requests" }, navigate }: Props) {
   const { t } = useI18n();
   const me = useSession().data;
   const mr = useMergeRequest(projectId, iid);
@@ -47,6 +48,7 @@ export function MrReviewScreen({ projectId, iid, from, navigate }: Props) {
   const commits = useMergeRequestCommits(projectId, iid);
   const pipelines = useMergeRequestPipelines(projectId, iid);
   const jobs = usePipelineJobs(projectId, mr.data?.headPipeline?.id ?? null);
+  const { refresh, isRefreshing } = useRefreshMergeRequest(projectId, iid, mr.data?.headPipeline?.id ?? null);
   const [tab, setTab] = useScreenState<ReviewTab>(`review.tab:${projectId}:${iid}`, "files");
 
   // Thread sistem (mis. "added 1 commit") tidak ditampilkan.
@@ -72,18 +74,19 @@ export function MrReviewScreen({ projectId, iid, from, navigate }: Props) {
   return (
     <div className="review">
       <div className="review-topbar">
-        <button className="review-back anim-hover" onClick={() => navigate({ name: from ?? "merge-requests" })}>
+        <button className="review-back anim-hover" onClick={() => navigate(back)}>
           <Icon name="chevron-left" size={16} />
-          {from === "issues" ? t("nav.issues") : t("review.backToList")}
+          {backLabel(back)}
         </button>
         <span className="mono muted">
           {mr.data ? `${projectUrl?.split("/").slice(3).join("/")} !${iid}` : `!${iid}`}
         </span>
-        {mr.data && (
-          <Button className="review-topbar-action" onClick={() => openUrl(mr.data.webUrl)}>
-            {t("common.openInBrowser")}
+        <div className="review-topbar-actions">
+          <Button onClick={refresh} disabled={isRefreshing}>
+            {t("common.refresh")}
           </Button>
-        )}
+          {mr.data && <Button onClick={() => openUrl(mr.data.webUrl)}>{t("common.openInBrowser")}</Button>}
+        </div>
       </div>
 
       <div className="review-scroll">

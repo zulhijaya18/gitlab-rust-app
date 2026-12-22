@@ -50,6 +50,7 @@ pub fn run() {
             pipelines::retry_job,
             projects::list_projects,
             issues::list_issues,
+            issues::get_issue,
             issues::list_issue_related_merge_requests,
             issues::add_issue_comment,
             issues::close_issue,

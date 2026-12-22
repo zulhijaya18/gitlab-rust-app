@@ -5,13 +5,14 @@ import { Button } from "../../components/Button";
 import { Markdown } from "../../components/Markdown";
 import { statusLabel, toneOf } from "../../components/StatusPill";
 import { useI18n } from "../../i18n";
+import { formatDate, formatDateTime, relativeTime } from "../../lib/format";
 
 interface Props {
   mr: MrSummary;
   onReview: () => void;
 }
 
-/** Ringkasan MR yang dipilih di daftar. */
+/** Ringkasan MR, tampil di dalam baris yang dibuka. */
 export function MrPreviewPanel({ mr, onReview }: Props) {
   const me = useSession().data;
   const { t } = useI18n();
@@ -29,20 +30,69 @@ export function MrPreviewPanel({ mr, onReview }: Props) {
     : "–";
 
   return (
-    <aside className="detail-card">
-      <p className="mono muted">
-        {mr.projectPath} !{mr.iid}
-      </p>
-      <h2 className="detail-title">{mr.title}</h2>
-      <p className="mono detail-branch">
-        {mr.sourceBranch} → {mr.targetBranch}
-      </p>
-
-      {mr.description && (
-        <div className="detail-body">
-          <Markdown text={mr.description} baseUrl={mr.projectUrl} />
+    <>
+      <div className="detail-top">
+        <span className="mono detail-path">
+          <span className="muted">{mr.projectPath}</span> {mr.sourceBranch} → {mr.targetBranch}
+        </span>
+        <div className="detail-top-actions">
+          <Button onClick={() => openUrl(mr.webUrl)}>{t("common.openInBrowser")}</Button>
+          <Button onClick={() => approve.mutate()} disabled={approve.isPending || approvedByMe || mr.state !== "opened"}>
+            {approvedByMe ? t("common.approved") : approve.isPending ? t("common.approving") : t("common.approve")}
+          </Button>
+          <Button variant="primary" onClick={onReview}>
+            {t("mr.openReview")}
+          </Button>
         </div>
-      )}
+      </div>
+
+      {approve.error && <p className="error">{String(approve.error)}</p>}
+
+      <dl className="detail-facts">
+        <div>
+          <dt>{t("mr.author")}</dt>
+          <dd>{mr.author ? (mr.author.username === me?.username ? t("common.you") : mr.author.name) : "–"}</dd>
+        </div>
+        <div>
+          <dt>{t("mr.reviewers")}</dt>
+          <dd>{reviewers}</dd>
+        </div>
+        <div>
+          <dt>{t("review.check.approvals")}</dt>
+          <dd>
+            {t("review.check.approvalsValue", {
+              approved: mr.approvals,
+              total: Math.max(mr.reviewers.length, mr.approvals),
+            })}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("mr.changes")}</dt>
+          <dd>
+            {mr.changes ? (
+              <>
+                <span className="mono diff-plus">+{mr.changes.additions}</span>{" "}
+                <span className="mono diff-minus">-{mr.changes.deletions}</span>{" "}
+                {t("mr.changesIn", { count: mr.changes.fileCount })}
+              </>
+            ) : (
+              "–"
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("common.commentsLabel")}</dt>
+          <dd>{mr.userNotesCount}</dd>
+        </div>
+        <div>
+          <dt>{t("common.created")}</dt>
+          <dd title={formatDateTime(mr.createdAt)}>{formatDate(mr.createdAt)}</dd>
+        </div>
+        <div>
+          <dt>{t("common.updated")}</dt>
+          <dd title={formatDateTime(mr.updatedAt)}>{relativeTime(mr.updatedAt)}</dd>
+        </div>
+      </dl>
 
       {mr.pipeline && (
         <section>
@@ -58,38 +108,13 @@ export function MrPreviewPanel({ mr, onReview }: Props) {
         </section>
       )}
 
-      <dl className="meta-list">
-        <dt>{t("mr.author")}</dt>
-        <dd>{mr.author ? (mr.author.username === me?.username ? t("common.you") : mr.author.name) : "–"}</dd>
-        <dt>{t("mr.reviewers")}</dt>
-        <dd>{reviewers}</dd>
-        <dt>{t("mr.changes")}</dt>
-        <dd className="mono">
-          {mr.changes ? (
-            <>
-              <span className="diff-plus">+{mr.changes.additions}</span>{" "}
-              <span className="diff-minus">-{mr.changes.deletions}</span>{" "}
-              {t("mr.changesIn", { count: mr.changes.fileCount })}
-            </>
-          ) : (
-            "–"
-          )}
-        </dd>
-      </dl>
-
-      {approve.error && <p className="error">{String(approve.error)}</p>}
-
-      <div className="detail-actions">
-        <Button variant="primary" onClick={onReview}>
-          {t("mr.openReview")}
-        </Button>
-        <Button onClick={() => approve.mutate()} disabled={approve.isPending || approvedByMe || mr.state !== "opened"}>
-          {approvedByMe ? t("common.approved") : approve.isPending ? t("common.approving") : t("common.approve")}
-        </Button>
-        <Button className="detail-actions-wide" onClick={() => openUrl(mr.webUrl)}>
-          {t("common.openInBrowser")}
-        </Button>
+      <div className="detail-body">
+        {mr.description ? (
+          <Markdown text={mr.description} baseUrl={mr.projectUrl} />
+        ) : (
+          <p className="muted">{t("review.noDescription")}</p>
+        )}
       </div>
-    </aside>
+    </>
   );
 }

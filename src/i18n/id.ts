@@ -5,6 +5,9 @@ import type { Message, MessageKey } from "./en";
 export const id: Record<MessageKey, Message> = {
   // umum
   "common.refresh": "Muat ulang",
+  "common.commentsLabel": "Komentar",
+  "common.created": "Dibuat",
+  "common.updated": "Diperbarui",
   "common.openInBrowser": "Buka di browser",
   "common.loading": "Memuat…",
   "common.you": "Anda",
@@ -16,7 +19,6 @@ export const id: Record<MessageKey, Message> = {
   "common.retry": "Ulangi",
   "common.syncing": "Menyinkronkan…",
   "common.lastSynced": "Terakhir sinkron {time}. Diperbarui tiap {seconds} detik.",
-  "common.comments": "{count} komentar",
   "common.files": "{count} file",
   "common.titleInProject": "{title} · {project}",
   "time.justNow": "baru saja",
@@ -77,6 +79,8 @@ export const id: Record<MessageKey, Message> = {
   "mr.newHint": "Buka form merge request baru di project aktif, atau di project merge request yang dipilih",
   "mr.tab.reviewRequested": "Diminta review",
   "mr.tab.merged": "Sudah di-merge",
+  "mr.tab.all": "Semua",
+  "mr.emptyAll": "Tidak ada merge request terbuka di project berbintang Anda.",
   "mr.search": "Cari judul, branch, atau author",
   "mr.filter.state": "Status:",
   "mr.filter.open": "Terbuka",
@@ -86,8 +90,6 @@ export const id: Record<MessageKey, Message> = {
   "mr.loading": "Memuat merge request…",
   "mr.empty": "Tidak ada merge request.",
   "mr.draft": "Draft",
-  "mr.noPipeline": "Tanpa pipeline",
-  "mr.approvedCount": "{approved}/{total} disetujui",
   "mr.pipeline": "Pipeline #{id}",
   "mr.loadingJobs": "Memuat job…",
   "mr.author": "Pembuat",
@@ -98,7 +100,6 @@ export const id: Record<MessageKey, Message> = {
   "mr.openReview": "Buka review",
 
   // review MR
-  "review.backToList": "Merge request",
   "review.byAuthor": "oleh {name}, {time}",
   "review.pipeline": "Pipeline {status}",
   "review.requestChanges": "Minta perubahan",

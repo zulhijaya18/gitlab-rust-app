@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 /// Field yang diambil untuk tiap MR di daftar.
 const MR_FIELDS: &str = r#"
-  id iid title description draft state sourceBranch targetBranch webUrl updatedAt
+  id iid title description draft state sourceBranch targetBranch webUrl createdAt updatedAt
   userNotesCount
   project { id fullPath webUrl }
   author { name username avatarUrl }
@@ -22,6 +22,15 @@ const MR_FIELDS: &str = r#"
 pub fn merge_requests_query(field: &str) -> String {
     format!(
         "query {{ currentUser {{ list: {field} {{ nodes {{ {MR_FIELDS} }} }} }} }}"
+    )
+}
+
+/// MR terbuka dari semua orang di satu project.
+pub fn project_merge_requests_query(full_path: &str) -> String {
+    // String JSON juga string GraphQL yang valid, jadi path aman di-escape.
+    let path = serde_json::Value::String(full_path.to_string());
+    format!(
+        "query {{ project(fullPath: {path}) {{ list: mergeRequests(state: opened, sort: UPDATED_DESC, first: 50) {{ nodes {{ {MR_FIELDS} }} }} }} }}"
     )
 }
 
@@ -41,11 +50,16 @@ pub struct GraphQlError {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MergeRequestsData {
-    pub current_user: Option<CurrentUser>,
+    pub current_user: Option<MergeRequestList>,
 }
 
 #[derive(Deserialize)]
-pub struct CurrentUser {
+pub struct ProjectMergeRequestsData {
+    pub project: Option<MergeRequestList>,
+}
+
+#[derive(Deserialize)]
+pub struct MergeRequestList {
     pub list: Connection<GqlMergeRequest>,
 }
 
@@ -66,6 +80,7 @@ pub struct GqlMergeRequest {
     source_branch: String,
     target_branch: String,
     web_url: Option<String>,
+    created_at: String,
     updated_at: String,
     user_notes_count: Option<u32>,
     project: GqlProject,
@@ -145,6 +160,7 @@ pub struct MergeRequestSummary {
     pub source_branch: String,
     pub target_branch: String,
     pub web_url: String,
+    pub created_at: String,
     pub updated_at: String,
     pub author: Option<Person>,
     pub user_notes_count: u32,
@@ -189,6 +205,7 @@ impl From<GqlMergeRequest> for MergeRequestSummary {
             state: mr.state,
             source_branch: mr.source_branch,
             target_branch: mr.target_branch,
+            created_at: mr.created_at,
             updated_at: mr.updated_at,
             author: mr.author,
             user_notes_count: mr.user_notes_count.unwrap_or(0),

@@ -1,9 +1,15 @@
+use std::sync::Arc;
+
 use serde::Deserialize;
 use tauri::State;
+use tokio::task::JoinSet;
 
 use crate::error::AppResult;
 use crate::gitlab::{Approvals, Commit, DiffFile, Discussion, MergeRequest, MergeRequestSummary, Pipeline};
-use crate::state::AppState;
+use crate::state::{AppState, Session};
+
+/// Jumlah project yang diambil bersamaan untuk tab All.
+const ALL_CONCURRENCY: usize = 8;
 
 /// Tab di layar Merge requests.
 #[derive(Deserialize)]
@@ -13,6 +19,8 @@ pub enum MrScope {
     ReviewRequested,
     Created,
     Merged,
+    /// MR terbuka dari semua orang, di project aktif atau semua project berbintang.
+    All,
 }
 
 #[tauri::command]
@@ -21,7 +29,9 @@ pub async fn list_merge_requests(
     scope: MrScope,
     project_path: Option<String>,
 ) -> AppResult<Vec<MergeRequestSummary>> {
+    let session = state.session().await?;
     let (connection, args) = match scope {
+        MrScope::All => return list_all(session, project_path).await,
         MrScope::Assigned => ("assignedMergeRequests", "state: opened, sort: UPDATED_DESC"),
         MrScope::ReviewRequested => ("reviewRequestedMergeRequests", "state: opened, sort: UPDATED_DESC"),
         MrScope::Created => ("authoredMergeRequests", "state: opened, sort: UPDATED_DESC"),
@@ -32,7 +42,34 @@ pub async fn list_merge_requests(
         .map(|path| format!(", projectPath: {}", serde_json::Value::String(path)))
         .unwrap_or_default();
     let field = format!("{connection}({args}, first: 50{project})");
-    state.session().await?.client.merge_request_summaries(&field).await
+    session.client.merge_request_summaries(&field).await
+}
+
+/// GitLab tidak punya koneksi "semua MR" di `currentUser`, jadi MR diambil per
+/// project: project aktif, atau semua project berbintang (isi dropdown sidebar).
+async fn list_all(session: Arc<Session>, project_path: Option<String>) -> AppResult<Vec<MergeRequestSummary>> {
+    if let Some(path) = project_path {
+        return session.client.project_merge_request_summaries(&path).await;
+    }
+
+    let projects = session.client.starred_projects().await?;
+    let mut paths = projects.into_iter().map(|p| p.path_with_namespace);
+    let mut tasks = JoinSet::new();
+    let mut all = Vec::new();
+    loop {
+        while tasks.len() < ALL_CONCURRENCY {
+            let Some(path) = paths.next() else { break };
+            let session = Arc::clone(&session);
+            tasks.spawn(async move { session.client.project_merge_request_summaries(&path).await });
+        }
+        match tasks.join_next().await {
+            Some(result) => all.extend(result.expect("task MR panic")?),
+            None => break,
+        }
+    }
+    // Waktu dari GraphQL selalu ISO 8601 UTC, jadi urutan string = urutan waktu.
+    all.sort_by(|a: &MergeRequestSummary, b| b.updated_at.cmp(&a.updated_at));
+    Ok(all)
 }
 
 #[tauri::command]

@@ -178,6 +178,7 @@ pub struct Issue {
     pub user_notes_count: u32,
     pub references: References,
     pub web_url: String,
+    pub created_at: String,
     pub updated_at: String,
 }
 

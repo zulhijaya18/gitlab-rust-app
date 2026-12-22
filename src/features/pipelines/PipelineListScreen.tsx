@@ -50,7 +50,7 @@ export function PipelineListScreen() {
 
         <VirtualList
           items={pipelines.data ?? []}
-          rowHeight={48}
+          estimatedRowHeight={48}
           getKey={(p) => p.id}
           renderRow={(p) => (
             <button

@@ -1,6 +1,6 @@
 // Hook TanStack Query. Layar memakai hook ini, bukan `api` langsung.
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSelectedProject } from "../app/project";
 import { clearScreenState } from "../lib/screenState";
 import { api } from "./invoke";
@@ -20,6 +20,8 @@ export const queryKeys = {
   jobLog: (projectId: number, jobId: number) => ["job-log", projectId, jobId] as const,
   issues: (scope: IssueScope, projectId: number | null) => ["issues", scope, projectId] as const,
   projects: ["projects"] as const,
+  // Berawalan "issues" supaya ikut dimuat ulang saat status issue dipindah.
+  issue: (projectPath: string, iid: number) => ["issues", "detail", projectPath, iid] as const,
   issueRelatedMrs: (projectId: number, iid: number) => ["issue", projectId, iid, "mrs"] as const,
   memory: ["memory"] as const,
 };
@@ -175,6 +177,20 @@ export function usePipelineJobs(projectId: number, pipelineId: number | null) {
   });
 }
 
+/** Muat ulang semua data satu MR: detail, diff, thread, approval, commit, pipeline, dan job. */
+export function useRefreshMergeRequest(projectId: number, iid: number, pipelineId: number | null) {
+  const client = useQueryClient();
+  const mrKey = queryKeys.mergeRequest(projectId, iid);
+  const jobsKey = queryKeys.pipelineJobs(projectId, pipelineId ?? 0);
+  const fetching = useIsFetching({ queryKey: mrKey }) + useIsFetching({ queryKey: jobsKey });
+
+  function refresh() {
+    client.invalidateQueries({ queryKey: mrKey });
+    client.invalidateQueries({ queryKey: jobsKey });
+  }
+  return { refresh, isRefreshing: fetching > 0 };
+}
+
 export function useJobLog(projectId: number, jobId: number) {
   return useQuery({
     queryKey: queryKeys.jobLog(projectId, jobId),
@@ -202,6 +218,16 @@ export function useIssues(scope: IssueScope) {
     queryKey: queryKeys.issues(scope, project?.id ?? null),
     queryFn: () => api.listIssues(scope, project?.id ?? null),
     refetchInterval: ISSUES_REFRESH_MS,
+  });
+}
+
+/** Satu issue, dibuka dari referensi "#123". */
+export function useIssue(projectPath: string, iid: number) {
+  return useQuery({
+    queryKey: queryKeys.issue(projectPath, iid),
+    queryFn: () => api.getIssue(projectPath, iid),
+    // Nomor yang tidak ada langsung tampil sebagai error, tanpa dicoba ulang.
+    retry: false,
   });
 }
 

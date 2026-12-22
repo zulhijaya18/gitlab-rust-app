@@ -2,7 +2,9 @@ import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 import { useSession } from "../api/queries";
 import { Sidebar } from "../components/Sidebar";
+import { REVEAL_KEY } from "../components/VirtualList";
 import { LoginScreen } from "../features/auth/LoginScreen";
+import { OpenIssueContext } from "./openIssue";
 import { ProjectProvider } from "./project";
 import { screenMemory } from "../lib/screenState";
 import { RouteView, type Route } from "./routes";
@@ -22,6 +24,7 @@ export function App() {
       if (payload.name === "issues" && payload.issueId) {
         screenMemory.set("issues.scope", payload.scope ?? "assigned");
         screenMemory.set("issues.selectedId", payload.issueId);
+        screenMemory.set(REVEAL_KEY, payload.issueId);
       }
       const { issueId: _id, scope: _scope, ...next } = payload;
       setRoute(next as Route);
@@ -45,7 +48,11 @@ export function App() {
       <div className="app-shell">
         <Sidebar user={session.data} route={route} navigate={setRoute} />
         <main className="app-content">
-          <RouteView key={navKey} route={route} navigate={setRoute} />
+          <OpenIssueContext.Provider
+            value={(projectPath, iid) => setRoute({ name: "issue-detail", projectPath, iid, back: route })}
+          >
+            <RouteView key={navKey} route={route} navigate={setRoute} />
+          </OpenIssueContext.Provider>
         </main>
       </div>
     </ProjectProvider>

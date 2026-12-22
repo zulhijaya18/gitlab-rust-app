@@ -61,6 +61,7 @@ export const api = {
 
   // projects
   listProjects: () => invoke<Project[]>("list_projects"),
+  getIssue: (projectPath: string, iid: number) => invoke<Issue>("get_issue", { projectPath, iid }),
   listIssueRelatedMergeRequests: (projectId: number, iid: number) =>
     invoke<MergeRequest[]>("list_issue_related_merge_requests", { projectId, iid }),
   addIssueComment: (projectId: number, iid: number, body: string) =>

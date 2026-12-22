@@ -5,7 +5,9 @@
 use reqwest::{Method, RequestBuilder, Response};
 use serde::de::DeserializeOwned;
 
-use super::graphql::{self, GraphQlResponse, MergeRequestSummary, MergeRequestsData};
+use super::graphql::{
+    self, GraphQlResponse, MergeRequestSummary, MergeRequestsData, ProjectMergeRequestsData,
+};
 use super::models::*;
 use crate::error::{AppError, AppResult};
 
@@ -48,6 +50,16 @@ impl GitLabClient {
         Ok(data
             .current_user
             .map(|u| u.list.nodes.into_iter().map(Into::into).collect())
+            .unwrap_or_default())
+    }
+
+    /// MR terbuka dari semua orang di satu project (maks. 50, terbaru di atas).
+    pub async fn project_merge_request_summaries(&self, full_path: &str) -> AppResult<Vec<MergeRequestSummary>> {
+        let data: ProjectMergeRequestsData =
+            self.graphql(&graphql::project_merge_requests_query(full_path)).await?;
+        Ok(data
+            .project
+            .map(|p| p.list.nodes.into_iter().map(Into::into).collect())
             .unwrap_or_default())
     }
 
@@ -206,6 +218,21 @@ impl GitLabClient {
             }
         }
         Ok(all)
+    }
+
+    /// Satu issue menurut path project, mis. "platform/web-app". Lewat endpoint daftar,
+    /// karena hanya endpoint itu yang bisa mengembalikan label beserta warnanya.
+    pub async fn issue(&self, project_path: &str, iid: u64) -> AppResult<Issue> {
+        let found: Vec<Issue> = self
+            .get_json(&format!(
+                "/projects/{}/issues?with_labels_details=true&iids[]={iid}",
+                encode(project_path)
+            ))
+            .await?;
+        found.into_iter().next().ok_or_else(|| AppError::Api {
+            status: 404,
+            message: format!("Issue {project_path}#{iid} tidak ditemukan"),
+        })
     }
 
     pub async fn issue_related_merge_requests(

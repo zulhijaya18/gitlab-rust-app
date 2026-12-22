@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { ISSUES_REFRESH_MS, useIssues } from "../../api/queries";
 import type { Issue, IssueScope } from "../../api/types";
 import { Button } from "../../components/Button";
+import { FoldRow } from "../../components/FoldRow";
 import { LabelChip } from "../../components/LabelChip";
 import { PageHeader } from "../../components/PageHeader";
 import { Tabs } from "../../components/Tabs";
@@ -42,6 +43,7 @@ export function IssueListScreen({ navigate }: { navigate: Navigate }) {
     [all],
   );
   const issues = useMemo(() => filterAndSort(all, search, label, sort), [all, search, label, sort]);
+  // Tombol issue baru memakai project issue yang terbuka, atau issue teratas.
   const selected = issues.find((i) => i.id === selectedId) ?? issues[0] ?? null;
 
   const tabs = [
@@ -109,7 +111,7 @@ export function IssueListScreen({ navigate }: { navigate: Navigate }) {
         </label>
       </div>
 
-      <div className={selected ? "page-split" : "page-split page-split-single"}>
+      <div className="list-area">
         <section className="list-card">
           {current.isPending && <p className="muted pad">{t("issues.loading")}</p>}
           {current.error && <p className="error pad">{String(current.error)}</p>}
@@ -117,45 +119,56 @@ export function IssueListScreen({ navigate }: { navigate: Navigate }) {
 
           <VirtualList
             items={issues}
-            rowHeight={58}
+            estimatedRowHeight={37}
+            activeKey={selectedId}
             scrollKey={`issues:${scope}:${project?.id ?? "all"}`}
             getKey={(issue) => issue.id}
             renderRow={(issue) => (
               <IssueRow
                 issue={issue}
-                active={issue.id === selected?.id}
-                onSelect={() => setSelectedId(issue.id)}
+                open={issue.id === selectedId}
+                onToggle={() => setSelectedId(issue.id === selectedId ? null : issue.id)}
+                navigate={navigate}
               />
             )}
           />
         </section>
-
-        {selected && <IssueDetailPanel key={selected.id} issue={selected} navigate={navigate} />}
       </div>
     </div>
   );
 }
 
-function IssueRow({ issue, active, onSelect }: { issue: Issue; active: boolean; onSelect: () => void }) {
-  const { t } = useI18n();
+interface RowProps {
+  issue: Issue;
+  open: boolean;
+  onToggle: () => void;
+  navigate: Navigate;
+}
+
+/** Baris issue: klik untuk membuka detail di bawahnya. */
+function IssueRow({ issue, open, onToggle, navigate }: RowProps) {
   return (
-    <button className={active ? "issue-row row-active" : "issue-row"} onClick={onSelect}>
-      <div className="issue-row-main">
-        <span className="issue-row-title">{issue.title}</span>
-        <span className="issue-row-meta">
-          <span className="mono muted">
-            {projectOf(issue).short} #{issue.iid}
-          </span>
-          {issue.labels.map((l) => (
-            <LabelChip key={l.name} label={l} />
-          ))}
-        </span>
-      </div>
-      <div className="issue-row-side">
-        <span className={isDueSoon(issue) ? "due due-soon" : "due"}>{scheduleText(issue)}</span>
-        <span className="muted">{t("common.comments", { count: issue.userNotesCount })}</span>
-      </div>
-    </button>
+    <FoldRow
+      open={open}
+      onToggle={onToggle}
+      title={issue.title}
+      reference={`${projectOf(issue).short} #${issue.iid}`}
+      side={
+        <>
+          {/* Saat terbuka, semua label sudah tampil di detail. */}
+          {!open && issue.labels.length > 0 && (
+            <span className="fold-labels">
+              {issue.labels.map((l) => (
+                <LabelChip key={l.name} label={l} />
+              ))}
+            </span>
+          )}
+          <span className={isDueSoon(issue) ? "due due-soon" : "due"}>{scheduleText(issue)}</span>
+        </>
+      }
+    >
+      <IssueDetailPanel issue={issue} back={{ name: "issues" }} navigate={navigate} />
+    </FoldRow>
   );
 }
 

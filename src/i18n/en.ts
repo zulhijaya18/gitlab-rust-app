@@ -4,6 +4,9 @@
 export const en = {
   // umum
   "common.refresh": "Refresh",
+  "common.commentsLabel": "Comments",
+  "common.created": "Created",
+  "common.updated": "Updated",
   "common.openInBrowser": "Open in browser",
   "common.loading": "Loading…",
   "common.you": "You",
@@ -15,7 +18,6 @@ export const en = {
   "common.retry": "Retry",
   "common.syncing": "Syncing…",
   "common.lastSynced": "Last synced {time}. Updates every {seconds} seconds.",
-  "common.comments": { one: "{count} comment", other: "{count} comments" },
   "common.files": { one: "{count} file", other: "{count} files" },
   "common.titleInProject": "{title} · {project}",
   "time.justNow": "just now",
@@ -76,6 +78,8 @@ export const en = {
   "mr.newHint": "Open the new merge request form in the active project, or in the selected merge request's project",
   "mr.tab.reviewRequested": "Review requested",
   "mr.tab.merged": "Merged",
+  "mr.tab.all": "All",
+  "mr.emptyAll": "No open merge requests in your starred projects.",
   "mr.search": "Search title, branch or author",
   "mr.filter.state": "State:",
   "mr.filter.open": "Open",
@@ -85,8 +89,6 @@ export const en = {
   "mr.loading": "Loading merge requests…",
   "mr.empty": "No merge requests.",
   "mr.draft": "Draft",
-  "mr.noPipeline": "No pipeline",
-  "mr.approvedCount": "{approved}/{total} approved",
   "mr.pipeline": "Pipeline #{id}",
   "mr.loadingJobs": "Loading jobs…",
   "mr.author": "Author",
@@ -97,7 +99,6 @@ export const en = {
   "mr.openReview": "Open review",
 
   // review MR
-  "review.backToList": "Merge requests",
   "review.byAuthor": "by {name}, {time}",
   "review.pipeline": "Pipeline {status}",
   "review.requestChanges": "Request changes",

@@ -40,9 +40,12 @@ export function scheduleText(issue: Issue): string {
   return issue.milestone?.title ?? translate("issues.noDue");
 }
 
-/** URL web project issue ini, mis. "https://gitlab.com/platform/web-app". */
+/**
+ * URL web project issue ini, mis. "https://gitlab.com/platform/web-app".
+ * GitLab baru memakai ".../-/work_items/12", bukan ".../-/issues/12".
+ */
 export function projectUrl(issue: Issue): string {
-  return issue.webUrl.replace(/\/-\/issues\/\d+$/, "");
+  return issue.webUrl.replace(/\/-\/(?:issues|work_items)\/\d+$/, "");
 }
 
 /** URL halaman "New issue" di project yang sama dengan issue ini. */

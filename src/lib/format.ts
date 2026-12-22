@@ -49,6 +49,16 @@ export function formatShortDate(ymd: string): string {
   );
 }
 
+/** ISO -> "Dec 24, 2026" / "24 Des 2026". */
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat(INTL[getLocale()], { dateStyle: "medium" }).format(new Date(iso));
+}
+
+/** ISO -> tanggal dan jam lengkap, untuk tooltip. */
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat(INTL[getLocale()], { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+}
+
 /** Timestamp ms -> "20:21" (24 jam). */
 export function formatClock(ms: number): string {
   return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(ms);

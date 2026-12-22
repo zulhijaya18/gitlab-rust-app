@@ -51,6 +51,11 @@ pub async fn list_issues(
 }
 
 #[tauri::command]
+pub async fn get_issue(state: State<'_, AppState>, project_path: String, iid: u64) -> AppResult<Issue> {
+    state.session().await?.client.issue(&project_path, iid).await
+}
+
+#[tauri::command]
 pub async fn list_issue_related_merge_requests(
     state: State<'_, AppState>,
     project_id: u64,

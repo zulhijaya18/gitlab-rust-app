@@ -1,15 +1,22 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useIssueRelatedMergeRequests, useMoveIssue, useSession } from "../../api/queries";
 import type { Issue } from "../../api/types";
-import type { Navigate } from "../../app/routes";
+import type { Navigate, Route } from "../../app/routes";
 import { Button } from "../../components/Button";
 import { LabelChip } from "../../components/LabelChip";
 import { Markdown } from "../../components/Markdown";
-import { formatShortDate } from "../../lib/format";
+import { formatDate, formatDateTime, formatShortDate, relativeTime } from "../../lib/format";
 import { isDueSoon, movesFor, projectOf, projectUrl, splitChecklist } from "./issueText";
 import { useI18n } from "../../i18n";
 
-export function IssueDetailPanel({ issue, navigate }: { issue: Issue; navigate: Navigate }) {
+interface Props {
+  issue: Issue;
+  /** Layar tempat panel ini tampil, tujuan kembali dari MR terkait. */
+  back: Route;
+  navigate: Navigate;
+}
+
+export function IssueDetailPanel({ issue, back, navigate }: Props) {
   const me = useSession().data;
   const { t } = useI18n();
   const relatedMrs = useIssueRelatedMergeRequests(issue.projectId, issue.iid);
@@ -26,20 +33,78 @@ export function IssueDetailPanel({ issue, navigate }: { issue: Issue; navigate: 
       : issue.assignees.map((a) => (a.id === me?.id ? t("common.you") : a.name)).join(", ");
 
   return (
-    <aside className="detail-card">
-      <p className="mono muted">
-        {projectOf(issue).path} #{issue.iid}
-      </p>
-      <h2 className="detail-title">{issue.title}</h2>
-
-      <div className="chips">
-        <span className={isOpen ? "chip chip-state-open" : "chip chip-state-closed"}>
-          {isOpen ? t("issues.state.open") : t("issues.state.closed")}
-        </span>
-        {issue.labels.map((l) => (
-          <LabelChip key={l.name} label={l} />
-        ))}
+    <>
+      <div className="detail-top">
+        <div className="chips detail-path">
+          <span className="mono muted">{projectOf(issue).path}</span>
+          <span className={isOpen ? "chip chip-state-open" : "chip chip-state-closed"}>
+            {isOpen ? t("issues.state.open") : t("issues.state.closed")}
+          </span>
+          {issue.labels.map((l) => (
+            <LabelChip key={l.name} label={l} />
+          ))}
+        </div>
+        <div className="detail-top-actions">
+          <Button onClick={() => openUrl(issue.webUrl)}>{t("common.openInBrowser")}</Button>
+          {moves.map((m) => (
+            <Button
+              key={m.key}
+              variant={m.key === "issues.move.rework" ? undefined : "primary"}
+              onClick={() => move.mutate({ add: m.add, remove: m.remove, close: m.close })}
+              disabled={move.isPending}
+            >
+              {move.isPending ? t("issues.move.moving") : t(m.key)}
+            </Button>
+          ))}
+        </div>
       </div>
+
+      {move.error && <p className="error">{String(move.error)}</p>}
+
+      <dl className="detail-facts">
+        <div>
+          <dt>{t("issues.assignee")}</dt>
+          <dd>{assignee}</dd>
+        </div>
+        <div>
+          <dt>{t("issues.milestone")}</dt>
+          <dd>{issue.milestone?.title ?? "–"}</dd>
+        </div>
+        <div>
+          <dt>{t("issues.dueLabel")}</dt>
+          <dd className={isDueSoon(issue) ? "due-soon" : ""}>
+            {issue.dueDate ? formatShortDate(issue.dueDate) : "–"}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("issues.linkedMr")}</dt>
+          <dd>
+            {relatedMrs.data?.length
+              ? relatedMrs.data.map((mr) => (
+                  <button
+                    key={mr.id}
+                    className="link mono"
+                    onClick={() => navigate({ name: "mr-review", projectId: mr.projectId, iid: mr.iid, back })}
+                  >
+                    !{mr.iid}
+                  </button>
+                ))
+              : "–"}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("common.commentsLabel")}</dt>
+          <dd>{issue.userNotesCount}</dd>
+        </div>
+        <div>
+          <dt>{t("common.created")}</dt>
+          <dd title={formatDateTime(issue.createdAt)}>{formatDate(issue.createdAt)}</dd>
+        </div>
+        <div>
+          <dt>{t("common.updated")}</dt>
+          <dd title={formatDateTime(issue.updatedAt)}>{relativeTime(issue.updatedAt)}</dd>
+        </div>
+      </dl>
 
       {body && (
         <div className="detail-body">
@@ -55,55 +120,11 @@ export function IssueDetailPanel({ issue, navigate }: { issue: Issue; navigate: 
           {items.map((item, i) => (
             <label key={i} className={item.done ? "check check-done" : "check"}>
               <input type="checkbox" checked={item.done} readOnly />
-              <span>{item.text}</span>
+              <Markdown inline text={item.text} baseUrl={projectUrl(issue)} />
             </label>
           ))}
         </section>
       )}
-
-      <dl className="meta-list">
-        <dt>{t("issues.assignee")}</dt>
-        <dd>{assignee}</dd>
-        <dt>{t("issues.milestone")}</dt>
-        <dd>{issue.milestone?.title ?? "–"}</dd>
-        <dt>{t("issues.dueLabel")}</dt>
-        <dd className={isDueSoon(issue) ? "due-soon" : ""}>
-          {issue.dueDate ? formatShortDate(issue.dueDate) : "–"}
-        </dd>
-        <dt>{t("issues.linkedMr")}</dt>
-        <dd>
-          {relatedMrs.data?.length
-            ? relatedMrs.data.map((mr) => (
-                <button
-                  key={mr.id}
-                  className="link mono"
-                  onClick={() => navigate({ name: "mr-review", projectId: mr.projectId, iid: mr.iid, from: "issues" })}
-                >
-                  !{mr.iid}
-                </button>
-              ))
-            : "–"}
-        </dd>
-      </dl>
-
-      {move.error && <p className="error">{String(move.error)}</p>}
-
-      <div className="detail-actions">
-        {moves.map((m) => (
-          <Button
-            key={m.key}
-            className="detail-actions-wide"
-            variant={m.key === "issues.move.rework" ? undefined : "primary"}
-            onClick={() => move.mutate({ add: m.add, remove: m.remove, close: m.close })}
-            disabled={move.isPending}
-          >
-            {move.isPending ? t("issues.move.moving") : t(m.key)}
-          </Button>
-        ))}
-        <Button className="detail-actions-wide" onClick={() => openUrl(issue.webUrl)}>
-          {t("common.openInBrowser")}
-        </Button>
-      </div>
-    </aside>
+    </>
   );
 }

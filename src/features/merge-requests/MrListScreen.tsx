@@ -5,6 +5,7 @@ import type { MrScope, MrSummary } from "../../api/types";
 import { useSelectedProject } from "../../app/project";
 import type { Navigate } from "../../app/routes";
 import { Button } from "../../components/Button";
+import { FoldRow } from "../../components/FoldRow";
 import { PageHeader } from "../../components/PageHeader";
 import { StatusPill } from "../../components/StatusPill";
 import { Tabs } from "../../components/Tabs";
@@ -33,6 +34,7 @@ export function MrListScreen({ navigate }: { navigate: Navigate }) {
   const all = current.data ?? [];
   const { project } = useSelectedProject();
   const mrs = useMemo(() => filter(all, search, draft), [all, search, draft]);
+  // Tombol MR baru memakai project MR yang terbuka, atau MR teratas.
   const selected = mrs.find((mr) => mr.id === selectedId) ?? mrs[0] ?? null;
 
   const tabs = [
@@ -40,6 +42,8 @@ export function MrListScreen({ navigate }: { navigate: Navigate }) {
     { value: "reviewRequested", label: t("mr.tab.reviewRequested"), count: reviewRequested.data?.length },
     { value: "created", label: t("tab.createdByMe"), count: created.data?.length },
     { value: "merged", label: t("mr.tab.merged") },
+    // Jumlahnya hanya diambil saat tab dibuka: satu request per project berbintang.
+    { value: "all", label: t("mr.tab.all"), count: scope === "all" ? current.data?.length : undefined },
   ] as const;
 
   const openReview = (mr: MrSummary) => navigate({ name: "mr-review", projectId: mr.projectId, iid: mr.iid });
@@ -92,29 +96,33 @@ export function MrListScreen({ navigate }: { navigate: Navigate }) {
         </label>
       </div>
 
-      <div className={selected ? "page-split" : "page-split page-split-single"}>
+      <div className="list-area">
         <section className="list-card">
           {current.isPending && <p className="muted pad">{t("mr.loading")}</p>}
           {current.error && <p className="error pad">{String(current.error)}</p>}
-          {!current.isPending && mrs.length === 0 && <p className="muted pad">{t("mr.empty")}</p>}
+          {current.data && mrs.length === 0 && (
+            <p className="muted pad">{scope === "all" && !project && all.length === 0 ? t("mr.emptyAll") : t("mr.empty")}</p>
+          )}
 
           <VirtualList
             items={mrs}
-            rowHeight={78}
+            estimatedRowHeight={37}
+            activeKey={selectedId}
             scrollKey={`mr:${scope}:${project?.id ?? "all"}`}
             getKey={(mr) => mr.id}
             renderRow={(mr) => (
               <MrRow
                 mr={mr}
-                active={mr.id === selected?.id}
-                onSelect={() => setSelectedId(mr.id)}
-                onOpen={() => openReview(mr)}
+                open={mr.id === selectedId}
+                onToggle={() => setSelectedId(mr.id === selectedId ? null : mr.id)}
+                onReview={() => {
+                  setSelectedId(mr.id);
+                  openReview(mr);
+                }}
               />
             )}
           />
         </section>
-
-        {selected && <MrPreviewPanel key={selected.id} mr={selected} onReview={() => openReview(selected)} />}
       </div>
     </div>
   );
@@ -122,39 +130,33 @@ export function MrListScreen({ navigate }: { navigate: Navigate }) {
 
 interface RowProps {
   mr: MrSummary;
-  active: boolean;
-  onSelect: () => void;
-  onOpen: () => void;
+  open: boolean;
+  onToggle: () => void;
+  onReview: () => void;
 }
 
-function MrRow({ mr, active, onSelect, onOpen }: RowProps) {
+/** Baris MR: klik untuk membuka detail di bawahnya, klik dua kali untuk review. */
+function MrRow({ mr, open, onToggle, onReview }: RowProps) {
   const { t } = useI18n();
-  const reviewerCount = mr.reviewers.length;
   return (
-    <button className={active ? "issue-row row-active" : "issue-row"} onClick={onSelect} onDoubleClick={onOpen}>
-      <div className="issue-row-main">
-        <span className="issue-row-title">
-          {mr.title}
-          {mr.draft && <span className="chip chip-draft">{t("mr.draft")}</span>}
-        </span>
-        <span className="mr-row-meta mono muted">
-          {shortProject(mr.projectPath)} !{mr.iid}
-          <span className="mr-branch">
-            {mr.sourceBranch} → {mr.targetBranch}
+    <FoldRow
+      open={open}
+      onToggle={onToggle}
+      onDoubleClick={onReview}
+      title={mr.title}
+      badge={mr.draft && <span className="chip chip-draft">{t("mr.draft")}</span>}
+      reference={`${shortProject(mr.projectPath)} !${mr.iid}`}
+      side={
+        <>
+          <span className="muted">
+            {mr.author?.name ?? t("common.unknown")}, {relativeTime(mr.updatedAt)}
           </span>
-        </span>
-        <span className="mr-row-author muted">
-          {mr.author?.name ?? t("common.unknown")}, {relativeTime(mr.updatedAt)}
-        </span>
-      </div>
-      <div className="mr-row-side">
-        {mr.pipeline ? <StatusPill status={mr.pipeline.status} /> : <span className="muted">{t("mr.noPipeline")}</span>}
-        <span className="muted">{t("common.comments", { count: mr.userNotesCount })}</span>
-        <span className="muted">
-          {t("mr.approvedCount", { approved: mr.approvals, total: Math.max(reviewerCount, mr.approvals) })}
-        </span>
-      </div>
-    </button>
+          {mr.pipeline && <StatusPill status={mr.pipeline.status} />}
+        </>
+      }
+    >
+      <MrPreviewPanel mr={mr} onReview={onReview} />
+    </FoldRow>
   );
 }
 

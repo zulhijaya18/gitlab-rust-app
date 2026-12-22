@@ -48,7 +48,7 @@ export interface Commit {
   webUrl: string;
 }
 
-export type MrScope = "assigned" | "reviewRequested" | "created" | "merged";
+export type MrScope = "assigned" | "reviewRequested" | "created" | "merged" | "all";
 
 /** Baris daftar MR. Cermin `MergeRequestSummary` di `src-tauri/src/gitlab/graphql.rs`. */
 export interface MrSummary {
@@ -65,6 +65,7 @@ export interface MrSummary {
   sourceBranch: string;
   targetBranch: string;
   webUrl: string;
+  createdAt: string;
   updatedAt: string;
   author: Person | null;
   userNotesCount: number;
@@ -153,6 +154,7 @@ export interface Issue {
   /** `full` mis. "platform/web-app#214". */
   references: { full: string };
   webUrl: string;
+  createdAt: string;
   updatedAt: string;
 }
 

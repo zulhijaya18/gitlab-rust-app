@@ -377,15 +377,71 @@ code { font-family: var(--font-mono); color: var(--text); }
   cursor: pointer;
 }
 
-.page-split {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
-  gap: var(--space-3);
-  align-items: start;
+/* Daftar satu kolom; detail terbuka di dalam baris. */
+.list-area { flex: 1; min-height: 0; }
+
+.fold { border-bottom: 1px solid var(--border); }
+.fold-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 6px var(--space-3);
+  text-align: left;
+  background: var(--panel);
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
 }
-.page-split-single { grid-template-columns: minmax(0, 1fr); }
+.fold-head:hover { background: var(--panel-alt); }
+/* Judul baris terbuka menempel di atas, supaya bisa ditutup dari tengah deskripsi panjang. */
+.fold-open > .fold-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--panel-alt) 65%, var(--panel));
+}
+.fold-icon { flex: none; display: flex; color: var(--muted); transform: rotate(180deg); }
+.fold-open .fold-icon { transform: rotate(-90deg); }
+.fold-title {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+.fold-open .fold-title { display: block; }
+.fold-ref { flex: none; color: var(--muted); font-size: 12px; }
+.fold-side { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); max-width: 45%; font-size: 12px; white-space: nowrap; }
+.fold-labels { min-width: 0; display: flex; gap: var(--space-1); overflow: hidden; }
+.fold-body { padding: var(--space-3) var(--space-4) var(--space-4) 34px; }
+.fold-body > :last-child { margin-bottom: 0; }
+
+.detail-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.detail-path { min-width: 0; margin: 0; align-items: center; overflow-wrap: anywhere; }
+.detail-top-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.detail-top-actions .btn { height: 30px; font-weight: 600; }
+.detail-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: var(--space-3) 0;
+  font-size: 13px;
+}
+/* Hairline pemisah dari isi. Tidak perlu jika tidak ada isi di bawahnya. */
+.detail-facts:not(:last-child) { padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.detail-facts > div { display: flex; gap: 6px; }
+.detail-facts dt { color: var(--muted); }
+.detail-facts dd { margin: 0; overflow-wrap: anywhere; }
+.detail-facts .link { margin-right: var(--space-2); }
+
 .list-card {
   display: flex;
   flex-direction: column;
@@ -396,42 +452,11 @@ code { font-family: var(--font-mono); color: var(--text); }
   border-radius: 8px;
   overflow: hidden;
 }
-.list-card .virtual-list { min-height: 0; }
 
-.issue-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  height: 100%;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-  font: inherit;
-  padding: 6px var(--space-3);
-  cursor: pointer;
-}
-.issue-row:hover { background: var(--panel-alt); }
-.issue-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.issue-row-title { font-weight: 600; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.issue-row-meta { display: flex; align-items: center; gap: var(--space-2); overflow: hidden; }
-.issue-row-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; }
 .due { color: var(--muted); font-weight: 500; }
 .due-soon { color: var(--warning); font-weight: 600; }
 
-.detail-card {
-  max-height: 100%;
-  overflow: auto;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: var(--space-4);
-}
-.detail-card > p.mono { margin: 0 0 var(--space-2); }
-.detail-title { font-size: 17px; line-height: 1.3; }
-.detail-body { margin: var(--space-2) 0; font-size: 14px; }
+.detail-body { max-width: 860px; margin: var(--space-3) 0; font-size: 14px; }
 
 .section-label {
   margin: var(--space-3) 0 6px;
@@ -444,18 +469,7 @@ code { font-family: var(--font-mono); color: var(--text); }
 .checklist { display: flex; flex-direction: column; gap: 6px; }
 .check { display: flex; align-items: flex-start; gap: var(--space-2); }
 .check input { margin: 3px 0 0; accent-color: var(--success); }
-.check-done span { color: var(--muted); text-decoration: line-through; }
-
-.meta-list {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px var(--space-4);
-  margin: var(--space-3) 0;
-  font-size: 13px;
-}
-.meta-list dt { color: var(--muted); }
-.meta-list dd { margin: 0; text-align: right; }
-.meta-list .link { margin-left: var(--space-2); }
+.check-done > span { color: var(--muted); text-decoration: line-through; }
 
 .comment-box { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-3); }
 .comment-box textarea {
@@ -468,10 +482,6 @@ code { font-family: var(--font-mono); color: var(--text); }
   resize: vertical;
 }
 .comment-box-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
-
-.detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.detail-actions .btn { height: 34px; font-weight: 600; }
-.detail-actions-wide { grid-column: 1 / -1; }
 
 /* ---- Markdown (deskripsi issue, komentar) ------------------------------- */
 
@@ -501,9 +511,12 @@ code { font-family: var(--font-mono); color: var(--text); }
 .markdown li + li { margin-top: 2px; }
 .markdown li > ul,
 .markdown li > ol { margin: 2px 0 0; }
-.markdown a { color: var(--accent); text-decoration: none; cursor: pointer; }
-.markdown a:hover { text-decoration: underline; }
-.markdown code {
+.markdown a,
+.markdown-inline a { color: var(--accent); text-decoration: none; cursor: pointer; }
+.markdown a:hover,
+.markdown-inline a:hover { text-decoration: underline; }
+.markdown code,
+.markdown-inline code {
   font-family: var(--font-mono);
   font-size: 0.88em;
   background: var(--panel-alt);
@@ -532,12 +545,7 @@ code { font-family: var(--font-mono); color: var(--text); }
 
 /* ---- Merge requests ----------------------------------------------------- */
 
-.chip-draft { margin-left: var(--space-2); font-weight: 500; vertical-align: 1px; }
-.mr-row-meta { display: flex; gap: var(--space-3); overflow: hidden; white-space: nowrap; }
-.mr-branch { overflow: hidden; text-overflow: ellipsis; }
-.mr-row-author { font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mr-row-side { flex: none; display: flex; align-items: center; gap: var(--space-3); font-size: 12px; }
-.detail-branch { margin: var(--space-1) 0 0; }
+.chip-draft { display: inline-block; margin-right: 6px; font-weight: 500; line-height: 18px; vertical-align: top; }
 .diff-plus { color: var(--success); }
 .diff-minus { color: var(--danger); }
 
@@ -650,7 +658,8 @@ code { font-family: var(--font-mono); color: var(--text); }
   padding: var(--space-1) 0;
 }
 .review-back:hover { color: var(--accent); }
-.review-topbar-action { margin-left: auto; height: 32px; }
+.review-topbar-actions { display: flex; gap: var(--space-2); margin-left: auto; }
+.review-topbar-actions .btn { height: 32px; }
 
 .review-scroll {
   flex: 1;
@@ -669,6 +678,8 @@ code { font-family: var(--font-mono); color: var(--text); }
 .review-actions { display: flex; gap: var(--space-2); }
 .review-actions .btn { height: 34px; padding: 0 var(--space-3); font-weight: 600; }
 .review-header > .error { flex-basis: 100%; margin: 0; }
+
+.issue-detail h1 { margin-bottom: var(--space-3); font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
 
 .review .tabs { gap: var(--space-2); border-bottom: 1px solid var(--border); }
 .review .tab { font-size: 14px; padding: 6px 10px var(--space-2); margin-bottom: -1px; }
